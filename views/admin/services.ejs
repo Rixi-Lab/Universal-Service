@@ -1,0 +1,22 @@
+<%- include('../partials/admin-header') %>
+<% if (role==='admin') { %><div class="card"><h3><%= edit ? 'Service Edit karein' : 'Nayi Service Add karein' %></h3>
+<form method="post" action="<%= edit ? '/admin/services/' + edit._id : '/admin/services' %>?_csrf=<%= csrfToken %>" enctype="multipart/form-data">
+<label>Service Name</label><input name="name" required value="<%= edit ? edit.name : '' %>">
+<label>Description</label><textarea name="description" rows="2"><%= edit ? edit.description || '' : '' %></textarea>
+<div class="row"><div><label>Starting Price (Rs.)</label><input type="number" step="0.01" name="startingPrice" value="<%= edit ? edit.startingPrice : 0 %>"></div>
+<div><label>Billing Rate (Rs. per unit/page)</label><input type="number" step="0.01" name="defaultRate" value="<%= edit ? edit.defaultRate : 0 %>"></div>
+<div><label>Display Order</label><input type="number" name="displayOrder" value="<%= edit ? edit.displayOrder : 0 %>"></div></div>
+<label>Photo</label><input type="file" name="photo" accept="image/*">
+<div class="check"><input type="checkbox" name="isActive" <%= !edit || edit.isActive ? 'checked' : '' %>><span>Website par dikhayein</span></div>
+<div class="check"><input type="checkbox" name="isBillable" <%= !edit || edit.isBillable ? 'checked' : '' %>><span>Billing mein use ho sakti hai</span></div>
+<p><button class="btn"><%= edit ? 'Update' : 'Add Service' %></button>
+<% if (edit) { %><a class="btn btn-grey" href="/admin/services">Cancel</a><% } %></p></form></div><% } %>
+<div class="table-wrap" style="margin-top:16px"><table>
+<tr><th>Service</th><th>Starting Price</th><th>Billing Rate</th><th>Active</th><th></th></tr>
+<% services.forEach(s => { %><tr><td><%= s.name %></td><td><%= moneyFmt(s.startingPrice) %></td><td><%= moneyFmt(s.defaultRate) %></td>
+<td><%= s.isActive ? 'Yes' : 'No' %></td><td>
+<% if (role==='admin') { %><a class="btn btn-sm btn-blue" href="/admin/services/<%= s._id %>/edit">Edit</a>
+<form method="post" action="/admin/services/<%= s._id %>/delete" class="inline-form" onsubmit="return confirm('Delete karein?')">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-red">Delete</button></form><% } %>
+</td></tr><% }) %></table></div>
+<%- include('../partials/admin-footer') %>

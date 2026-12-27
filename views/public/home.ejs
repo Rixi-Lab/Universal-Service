@@ -1,0 +1,361 @@
+<%- include('../partials/header') %>
+<%
+  const _waBase = typeof waBase !== 'undefined' ? waBase : '';
+  const _ownerInitials = (settings.ownerName || 'UC').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'UC';
+  const _soc = settings.socialLinks || {};
+  const _nameParts = (settings.shopName || 'Universal Service').split(/\s+/);
+  const _firstPart = _nameParts.length > 1 ? _nameParts.slice(0, -1).join(' ') : settings.shopName;
+  const _lastPart = _nameParts.length > 1 ? _nameParts[_nameParts.length - 1] : '';
+%>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badges">
+          <span class="badge <%= status.open ? 'badge-open' : 'badge-closed' %>">
+            <span class="status-dot"></span>
+            <%= status.label %>
+          </span>
+          <span class="hero-pill">Trusted Local CSC &amp; Tech Store</span>
+        </div>
+
+        <h1>
+          <%= _firstPart %><% if (_lastPart) { %> <span class="hero-accent"><%= _lastPart %></span><% } %>
+        </h1>
+        <p class="hero-sub"><%= settings.tagline %></p>
+
+        <div class="hero-actions">
+          <% if (settings.phone) { %>
+            <a class="btn btn-big" href="tel:<%= settings.phone %>">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Call Now
+            </a>
+          <% } %>
+          <% if (_waBase) { %>
+            <a class="btn btn-big btn-green" href="<%= _waBase %>" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.85 9.85 0 0 0 12.04 2zm4.52 12.02c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06a6.77 6.77 0 0 1-1.99-1.23 7.45 7.45 0 0 1-1.38-1.71c-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z"/></svg>
+              WhatsApp
+            </a>
+          <% } %>
+          <a class="btn btn-big btn-outline" href="/services">Explore Services &rarr;</a>
+        </div>
+
+        <div class="hero-trust">
+          <div class="trust-item">
+            <span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <div><strong><%= services.length %>+ Services</strong><span>Under one roof</span></div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+            <div><strong>Fast Support</strong><span>Quick online work</span></div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+            <div><strong>Genuine Items</strong><span>Best local prices</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <% if (settings.heroImage) { %>
+          <div class="hero-banner-card">
+            <img class="banner" src="<%= settings.heroImage %>" alt="<%= settings.shopName %>">
+          </div>
+        <% } else { %>
+          <div class="hero-showcase">
+            <div class="showcase-head">
+              <h3>Popular Services</h3>
+              <span>Visit Us Today</span>
+            </div>
+            <div class="showcase-list">
+              <% services.slice(0, 4).forEach(s => { %>
+                <a class="showcase-row" href="/services">
+                  <span class="showcase-ico"><%- include('../partials/service-icon', { name: s.name }) %></span>
+                  <span class="showcase-meta">
+                    <strong><%= s.name %></strong>
+                    <small><%= s.description || 'Fast & reliable service' %></small>
+                  </span>
+                  <% if (s.startingPrice) { %>
+                    <span class="showcase-price">Rs. <%= s.startingPrice %>+</span>
+                  <% } %>
+                </a>
+              <% }) %>
+            </div>
+            <div class="showcase-foot">
+              <span>All work &amp; accessories available</span>
+              <a href="/products">Products &rarr;</a>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container quick-strip-wrap">
+  <div class="quick-strip reveal">
+    <a class="quick-item" href="/services">
+      <span class="quick-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
+      <div><strong>All Services</strong><span>CSC, Forms, Xerox &amp; Repair</span></div>
+    </a>
+    <a class="quick-item" href="/products">
+      <span class="quick-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+      <div><strong>Shop Products</strong><span>Mobile &amp; PC Accessories</span></div>
+    </a>
+    <a class="quick-item" href="#timing">
+      <span class="quick-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+      <div><strong>Shop Timing</strong><span><%= status.label %></span></div>
+    </a>
+    <a class="quick-item" href="#contact">
+      <span class="quick-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+      <div><strong>Quick Enquiry</strong><span>Send us a message</span></div>
+    </a>
+  </div>
+</div>
+
+<div class="container">
+  <% if (sent) { %>
+    <div class="alert alert-success">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span>Dhanyavaad! Aapka message mil gaya. Hum jald sampark karenge.</span>
+    </div>
+  <% } %>
+
+  <!-- Services -->
+  <section class="block">
+    <div class="sec-head reveal">
+      <div>
+        <span class="sec-kicker">What We Offer</span>
+        <h2 class="sec">Our Services</h2>
+        <p class="sec-desc">Aapke sabhi digital, online, printing aur mobile repairing kaam ek hi jagah par.</p>
+      </div>
+      <a class="btn btn-outline-dark btn-sm" href="/services">View All Services &rarr;</a>
+    </div>
+    <div class="grid">
+      <% services.forEach(s => { %>
+        <div class="card service-card reveal">
+          <% if (s.photo) { %>
+            <div class="service-media"><img src="<%= s.photo %>" alt="<%= s.name %>"></div>
+          <% } else { %>
+            <div class="service-ico"><%- include('../partials/service-icon', { name: s.name }) %></div>
+          <% } %>
+          <h3><%= s.name %></h3>
+          <p class="desc"><%= s.description || 'Fast and trusted service at our centre.' %></p>
+          <div class="service-foot">
+            <% if (s.startingPrice) { %>
+              <span class="service-price">Rs. <%= s.startingPrice %> se shuru</span>
+            <% } else { %>
+              <span class="muted" style="font-size:13px;font-weight:600">Ask for price</span>
+            <% } %>
+            <% if (settings.phone) { %>
+              <a class="service-cta" href="tel:<%= settings.phone %>">Call &rarr;</a>
+            <% } else { %>
+              <a class="service-cta" href="/contact">Enquire &rarr;</a>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <% if (featured.length) { %>
+    <section class="block">
+      <div class="sec-head reveal">
+        <div>
+          <span class="sec-kicker">Top Picks</span>
+          <h2 class="sec">Featured Products</h2>
+          <p class="sec-desc">Shop par available genuine mobile &amp; computer accessories best price par.</p>
+        </div>
+        <a class="btn btn-outline-dark btn-sm" href="/products">All Products &rarr;</a>
+      </div>
+      <div class="grid-products">
+        <% featured.forEach(p => {
+          const _off = (p.mrp > p.sellingPrice && p.mrp > 0) ? Math.round((p.mrp - p.sellingPrice) / p.mrp * 100) : 0;
+        %>
+          <div class="card product-card reveal">
+            <div class="product-media">
+              <div class="product-badges">
+                <span class="badge <%= p.stockQty > 0 ? 'badge-stock' : 'badge-out' %>"><%= p.stockQty > 0 ? 'In Stock' : 'Out of Stock' %></span>
+                <% if (_off > 0) { %><span class="badge badge-discount"><%= _off %>% OFF</span><% } %>
+              </div>
+              <% if (p.photo) { %>
+                <img src="<%= p.photo %>" alt="<%= p.name %>">
+              <% } else { %>
+                <div class="product-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  <span><%= p.brand || 'Accessory' %></span>
+                </div>
+              <% } %>
+            </div>
+            <div class="product-body">
+              <h3><%= p.name %></h3>
+              <div class="product-price-row">
+                <span class="price">Rs. <%= p.sellingPrice %></span>
+                <% if (p.mrp > p.sellingPrice) { %><span class="product-mrp">Rs. <%= p.mrp %></span><% } %>
+              </div>
+              <div class="product-foot">
+                <span class="product-note">Available at shop</span>
+                <% if (_waBase) { %>
+                  <a class="btn btn-green btn-sm" href="<%= _waBase %>?text=<%= encodeURIComponent('Hi, mujhe ' + p.name + ' (Rs. ' + p.sellingPrice + ') ke baare mein jaankari chahiye.') %>" target="_blank" rel="noopener">Enquire</a>
+                <% } else if (settings.phone) { %>
+                  <a class="btn btn-blue btn-sm" href="tel:<%= settings.phone %>">Call</a>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+
+  <!-- About & Shop Timing -->
+  <section class="block" id="timing">
+    <div class="sec-head reveal">
+      <div>
+        <span class="sec-kicker">About Our Shop</span>
+        <h2 class="sec">Trusted Local Centre</h2>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card about-card reveal">
+        <% if (settings.ownerPhoto) { %>
+          <img class="owner-avatar" src="<%= settings.ownerPhoto %>" alt="<%= settings.ownerName %>">
+        <% } else { %>
+          <div class="owner-initials"><%= _ownerInitials %></div>
+        <% } %>
+        <div class="about-body">
+          <h3><%= settings.ownerName %></h3>
+          <span class="about-role">Owner &bull; <%= settings.shopName %></span>
+          <p><%= settings.aboutText %></p>
+          <div class="hero-actions" style="margin-bottom:0">
+            <a class="btn btn-blue btn-sm" href="/contact">Contact Us</a>
+            <% if (settings.mapLink) { %>
+              <a class="btn btn-outline-dark btn-sm" href="<%= settings.mapLink %>" target="_blank" rel="noopener">Get Directions</a>
+            <% } %>
+          </div>
+          <% if (_soc.facebook || _soc.instagram || _soc.youtube) { %>
+            <div class="social-row">
+              <% if (_soc.facebook) { %><a class="social-chip" href="<%= _soc.facebook %>" target="_blank" rel="noopener">Facebook</a><% } %>
+              <% if (_soc.instagram) { %><a class="social-chip" href="<%= _soc.instagram %>" target="_blank" rel="noopener">Instagram</a><% } %>
+              <% if (_soc.youtube) { %><a class="social-chip" href="<%= _soc.youtube %>" target="_blank" rel="noopener">YouTube</a><% } %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card timing-card reveal">
+        <div class="timing-head">
+          <h3>Shop Timing</h3>
+          <span class="badge <%= status.open ? 'badge-open' : 'badge-closed' %>">
+            <span class="status-dot"></span><%= status.label %>
+          </span>
+        </div>
+        <div class="timing-list">
+          <% (settings.openingHours || []).forEach(h => { %>
+            <div class="timing-row <%= h.isClosed ? 'is-closed' : '' %>" data-day="<%= h.day %>">
+              <span class="t-day"><%= h.day %></span>
+              <span class="t-val"><%= h.isClosed ? 'Closed' : h.open + ' - ' + h.close %></span>
+            </div>
+          <% }) %>
+        </div>
+        <div class="timing-address">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span><strong>Address:</strong> <%= settings.address %></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <% if (gallery.length) { %>
+    <section class="block">
+      <div class="sec-head reveal">
+        <div>
+          <span class="sec-kicker">Inside Our Shop</span>
+          <h2 class="sec">Gallery</h2>
+        </div>
+      </div>
+      <div class="grid-gallery">
+        <% gallery.forEach(g => { %>
+          <button type="button" class="gallery-card reveal" data-lightbox-src="<%= g.imagePath %>" data-lightbox-cap="<%= g.caption || settings.shopName %>">
+            <img src="<%= g.imagePath %>" alt="<%= g.caption || 'Shop photo' %>">
+            <span class="gallery-zoom">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </span>
+            <% if (g.caption) { %><span class="gallery-caption"><%= g.caption %></span><% } %>
+          </button>
+        <% }) %>
+      </div>
+    </section>
+
+    <div class="lightbox" id="galleryLightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+      <button type="button" class="lb-btn lb-close" id="lbClose" aria-label="Close">&times;</button>
+      <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="Previous">&#8249;</button>
+      <div class="lightbox-inner">
+        <img id="lbImage" src="" alt="">
+        <div class="lightbox-cap" id="lbCaption"></div>
+      </div>
+      <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="Next">&#8250;</button>
+    </div>
+  <% } %>
+
+  <!-- Contact / Enquiry -->
+  <section class="block" id="contact">
+    <div class="sec-head reveal">
+      <div>
+        <span class="sec-kicker">Get In Touch</span>
+        <h2 class="sec">Contact &amp; Enquiry</h2>
+      </div>
+    </div>
+    <div class="contact-shell reveal">
+      <div class="contact-info">
+        <div>
+          <h3>Humse Sampark Karein</h3>
+          <p class="c-lead">Kisi bhi service, online form, repairing ya product ki jaankari ke liye call/WhatsApp ya message bhejein.</p>
+        </div>
+        <div class="info-list">
+          <div class="info-item">
+            <span class="info-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <div><strong>Address</strong><span><%= settings.address %></span></div>
+          </div>
+          <% if (settings.phone) { %>
+            <div class="info-item">
+              <span class="info-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+              <div><strong>Phone</strong><a href="tel:<%= settings.phone %>"><%= settings.phone %></a></div>
+            </div>
+          <% } %>
+          <% if (settings.email) { %>
+            <div class="info-item">
+              <span class="info-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+              <div><strong>Email</strong><a href="mailto:<%= settings.email %>"><%= settings.email %></a></div>
+            </div>
+          <% } %>
+        </div>
+        <div class="contact-actions">
+          <% if (_waBase) { %><a class="btn btn-green btn-sm" href="<%= _waBase %>" target="_blank" rel="noopener">WhatsApp</a><% } %>
+          <% if (settings.mapLink) { %><a class="btn btn-outline btn-sm" href="<%= settings.mapLink %>" target="_blank" rel="noopener">Google Map &rarr;</a><% } %>
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <h3>Message bhejein</h3>
+        <p class="c-sub">Apna naam, number aur sawaal likhein — hum jald jawab denge.</p>
+        <form method="post" action="/enquiry">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+          <label for="hName">Aapka Naam</label>
+          <input id="hName" name="name" placeholder="Jaise: Ramesh Kumar" required maxlength="100">
+          <label for="hPhone">Mobile Number</label>
+          <input id="hPhone" name="phone" placeholder="10-digit mobile number" required maxlength="20" inputmode="tel">
+          <label for="hMsg">Message</label>
+          <textarea id="hMsg" name="message" placeholder="Aapko kis service ya product ke baare mein jaankari chahiye?" required maxlength="1000" rows="3"></textarea>
+          <p style="margin:16px 0 0"><button class="btn btn-big" type="submit" style="width:100%">Send Enquiry &rarr;</button></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,123 @@
+<%- include('../partials/admin-header') %>
+
+<div class="dash-actions">
+  <a class="btn btn-big" href="/admin/billing/new">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New Bill (POS)
+  </a>
+  <a class="btn btn-blue" href="/admin/products/new">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    Add Product
+  </a>
+  <% if (role === 'admin') { %>
+    <a class="btn btn-outline-dark" href="/admin/reports">Reports</a>
+    <a class="btn btn-outline-dark" href="/admin/settings/website">Website Settings</a>
+  <% } %>
+</div>
+
+<div class="stat-grid">
+  <div class="stat stat-green">
+    <div class="stat-top">
+      <div class="stat-label">Aaj ki Sale</div>
+      <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+    </div>
+    <div class="v"><%= moneyFmt(today.total) %></div>
+    <div class="stat-sub"><%= today.count %> bill<%= today.count === 1 ? '' : 's' %> today</div>
+  </div>
+
+  <div class="stat stat-blue">
+    <div class="stat-top">
+      <div class="stat-label">Is Mahine ki Sale</div>
+      <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+    </div>
+    <div class="v"><%= moneyFmt(month.total) %></div>
+    <div class="stat-sub"><%= month.count %> bill<%= month.count === 1 ? '' : 's' %> this month</div>
+  </div>
+
+  <div class="stat stat-red">
+    <div class="stat-top">
+      <div class="stat-label">Udhaar Pending</div>
+      <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span>
+    </div>
+    <div class="v"><%= moneyFmt(pendingTotal) %></div>
+    <div class="stat-sub"><a href="/admin/customers">Customers dekhein &rarr;</a></div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-top">
+      <div class="stat-label">Nayi Enquiry</div>
+      <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+    </div>
+    <div class="v"><%= unread %></div>
+    <div class="stat-sub"><a href="/admin/enquiries">Enquiries dekhein &rarr;</a></div>
+  </div>
+</div>
+
+<div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px">
+  <div class="card">
+    <h3>
+      <span>Low Stock Alert</span>
+      <a class="btn btn-sm btn-outline-dark" href="/admin/products?low=1">All Low Stock</a>
+    </h3>
+    <% if (!lowStock.length) { %>
+      <p class="muted" style="margin:0">Sab stock theek hai.</p>
+    <% } else { %>
+      <% lowStock.forEach(p => { %>
+        <div class="list-row">
+          <span style="font-weight:600"><%= p.name %></span>
+          <span class="badge <%= p.stockQty <= 0 ? 'badge-out' : 'badge-low' %>"><%= p.stockQty %> <%= p.unit %> bacha</span>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h3>
+      <span>Udhaar Wale Customer</span>
+      <a class="btn btn-sm btn-outline-dark" href="/admin/customers">View All</a>
+    </h3>
+    <% if (!creditCustomers.length) { %>
+      <p class="muted" style="margin:0">Koi udhaar pending nahi.</p>
+    <% } else { %>
+      <% creditCustomers.forEach(c => { %>
+        <div class="list-row">
+          <div>
+            <a href="/admin/customers/<%= c._id %>" style="font-weight:700"><%= c.name %></a>
+            <% if (c.mobile) { %><div class="muted" style="font-size:12px"><%= c.mobile %></div><% } %>
+          </div>
+          <strong style="color:var(--red)"><%= moneyFmt(c.pendingBalance) %></strong>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px">
+  <h3>
+    <span>Recent Bills</span>
+    <a class="btn btn-sm btn-outline-dark" href="/admin/bills">All Bills &rarr;</a>
+  </h3>
+  <div class="table-wrap" style="box-shadow:none">
+    <table>
+      <thead>
+        <tr><th>Bill No</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        <% if (!recentBills.length) { %>
+          <tr><td colspan="5" class="muted" style="text-align:center;padding:24px">Abhi koi bill nahi bana hai.</td></tr>
+        <% } %>
+        <% recentBills.forEach(b => { %>
+          <tr>
+            <td><a href="/admin/bills/<%= b._id %>" style="font-weight:700"><%= b.billNumber %></a></td>
+            <td><%= b.customerName %></td>
+            <td><strong><%= moneyFmt(b.grandTotal) %></strong></td>
+            <td><span class="badge <%= b.status === 'paid' ? 'badge-stock' : (b.status === 'cancelled' ? 'badge-out' : 'badge-low') %>"><%= b.status %></span></td>
+            <td class="muted"><%= dateFmt(b.createdAt) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

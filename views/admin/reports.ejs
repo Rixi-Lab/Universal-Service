@@ -1,0 +1,44 @@
+<%- include('../partials/admin-header') %>
+<form method="get" action="/admin/reports" class="row" style="margin-bottom:14px">
+<div><label>From Date</label><input type="date" name="from" value="<%= from %>"></div>
+<div><label>To Date</label><input type="date" name="to" value="<%= to %>"></div>
+<button class="btn" style="flex:0 0 auto;align-self:end">Report Dekhein</button>
+<a class="btn btn-grey" style="flex:0 0 auto;align-self:end" href="/admin/reports/export.csv?from=<%= from %>&to=<%= to %>">CSV Download</a>
+</form>
+<div class="stat-grid">
+<div class="stat"><div class="muted">Total Sale</div><div class="v"><%= moneyFmt(report.totalSales) %></div><div><%= report.bills.length %> bill</div></div>
+<div class="stat"><div class="muted">Paisa Mila</div><div class="v"><%= moneyFmt(report.totalReceived) %></div></div>
+<div class="stat"><div class="muted">Pending (is period ke bill)</div><div class="v"><%= moneyFmt(report.totalPending) %></div></div>
+<div class="stat"><div class="muted">Product Profit (estimate)</div><div class="v"><%= moneyFmt(report.productProfit) %></div></div>
+<div class="stat"><div class="muted">Service Income</div><div class="v"><%= moneyFmt(report.serviceIncome) %></div></div>
+<div class="stat"><div class="muted">Total Udhaar (sab customer)</div><div class="v"><%= moneyFmt(report.creditTotal) %></div></div>
+<div class="stat"><div class="muted">Stock Value (purchase rate)</div><div class="v"><%= moneyFmt(report.stockValuePurchase) %></div></div>
+<div class="stat"><div class="muted">Stock Value (selling rate)</div><div class="v"><%= moneyFmt(report.stockValueSelling) %></div></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Payment Mode wise (mila paisa)</h3>
+<% Object.keys(report.byMode).forEach(m => { %><p><%= m.toUpperCase() %>: <strong><%= moneyFmt(report.byMode[m]) %></strong></p><% }) %>
+<% if (!Object.keys(report.byMode).length) { %><p class="muted">Data nahi hai.</p><% } %></div>
+<div class="card"><h3>Category wise Sale</h3>
+<% Object.keys(report.byCategory).forEach(c => { %><p><%= c %>: <strong><%= moneyFmt(report.byCategory[c]) %></strong></p><% }) %>
+<% if (!Object.keys(report.byCategory).length) { %><p class="muted">Data nahi hai.</p><% } %></div>
+<div class="card"><h3>Monthly Sale (pichhle 6 mahine)</h3>
+<% report.monthly.forEach(m => { %><p><%= m._id.m %>/<%= m._id.y %>: <strong><%= moneyFmt(m.total) %></strong> (<%= m.count %> bill)</p><% }) %></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Daily Sale</h3>
+<% const maxDay = Math.max(1, ...report.daily.map(d => d.total)); %>
+<% report.daily.forEach(d => { %><p><%= d.date %> - <%= d.bills %> bill - <strong><%= moneyFmt(d.total) %></strong>
+<span style="display:block;background:var(--orange);height:10px;border-radius:5px;width:<%= Math.round(d.total/maxDay*100) %>%"></span></p><% }) %>
+<% if (!report.daily.length) { %><p class="muted">Is period mein koi sale nahi.</p><% } %></div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><h3>Top Selling Products</h3>
+<% report.topProducts.forEach(p => { %><p><%= p.name %> - <%= p.qty %> piece - <strong><%= moneyFmt(p.amount) %></strong></p><% }) %>
+<% if (!report.topProducts.length) { %><p class="muted">Data nahi hai.</p><% } %></div>
+<div class="card"><h3>Low Stock</h3>
+<% report.lowStock.forEach(p => { %><p><%= p.name %> - <span class="badge badge-low"><%= p.stockQty %> <%= p.unit %></span></p><% }) %>
+<% if (!report.lowStock.length) { %><p class="muted">Sab stock theek hai.</p><% } %></div>
+<div class="card"><h3>Udhaar List</h3>
+<% report.creditCustomers.forEach(c => { %><p><a href="/admin/customers/<%= c._id %>"><%= c.name %></a> (<%= c.mobile || '' %>) - <strong><%= moneyFmt(c.pendingBalance) %></strong></p><% }) %>
+<% if (!report.creditCustomers.length) { %><p class="muted">Koi udhaar nahi.</p><% } %></div>
+</div>
+<%- include('../partials/admin-footer') %>

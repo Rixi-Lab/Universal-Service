@@ -1,0 +1,33 @@
+<%- include('../partials/admin-header') %>
+<div class="card"><p class="muted">Yahan se website ki jaankari badlein. Save karte hi home page par live ho jayega.</p>
+<form method="post" action="/admin/settings/website?_csrf=<%= csrfToken %>" enctype="multipart/form-data">
+<div class="row"><div><label>Shop Name</label><input name="shopName" value="<%= settings.shopName %>" required></div>
+<div><label>Owner Name</label><input name="ownerName" value="<%= settings.ownerName %>"></div></div>
+<label>Tagline</label><input name="tagline" value="<%= settings.tagline %>">
+<label>About (shop ke baare mein)</label><textarea name="aboutText" rows="3"><%= settings.aboutText %></textarea>
+<div class="row"><div><label>Phone</label><input name="phone" value="<%= settings.phone || '' %>"></div>
+<div><label>WhatsApp Number</label><input name="whatsapp" value="<%= settings.whatsapp || '' %>"></div>
+<div><label>Email</label><input name="email" value="<%= settings.email || '' %>"></div></div>
+<label>Address</label><textarea name="address" rows="2"><%= settings.address %></textarea>
+<label>Google Maps Link</label><input name="mapLink" value="<%= settings.mapLink || '' %>">
+<div class="row">
+<div><label>Logo Photo</label><% if (settings.logo) { %><img src="<%= settings.logo %>" style="height:50px"><% } %><input type="file" name="logo" accept="image/*"></div>
+<div><label>Hero / Banner Photo</label><% if (settings.heroImage) { %><img src="<%= settings.heroImage %>" style="height:50px"><% } %><input type="file" name="heroImage" accept="image/*"></div>
+<div><label>Owner Photo</label><% if (settings.ownerPhoto) { %><img src="<%= settings.ownerPhoto %>" style="height:50px"><% } %><input type="file" name="ownerPhoto" accept="image/*"></div>
+<div><label>Favicon</label><input type="file" name="favicon" accept="image/*"></div></div>
+<label>Offer / Notice Banner Text</label><input name="offerText" value="<%= settings.offerBanner ? settings.offerBanner.text : '' %>">
+<div class="check"><input type="checkbox" name="offerActive" <%= settings.offerBanner && settings.offerBanner.isActive ? 'checked' : '' %>><span>Offer banner website par dikhayein</span></div>
+<div class="row"><div><label>Facebook Link</label><input name="facebook" value="<%= settings.socialLinks ? settings.socialLinks.facebook || '' : '' %>"></div>
+<div><label>Instagram Link</label><input name="instagram" value="<%= settings.socialLinks ? settings.socialLinks.instagram || '' : '' %>"></div>
+<div><label>YouTube Link</label><input name="youtube" value="<%= settings.socialLinks ? settings.socialLinks.youtube || '' : '' %>"></div></div>
+<label>Footer Text</label><input name="footerText" value="<%= settings.footerText || '' %>">
+<label>Google Search Description (Meta)</label><input name="metaDescription" value="<%= settings.metaDescription || '' %>">
+<h3>Shop Timing</h3>
+<% hours.forEach((h,i) => { %><div class="row" style="align-items:end">
+<div><label><%= h.day %> Khulne ka time</label><input type="time" name="open_<%= i %>" value="<%= h.open %>"></div>
+<div><label>Band hone ka time</label><input type="time" name="close_<%= i %>" value="<%= h.close %>"></div>
+<div class="check"><input type="checkbox" name="closed_<%= i %>" <%= h.isClosed ? 'checked' : '' %>><span>Is din band</span></div>
+</div><% }) %>
+<p><button class="btn btn-big">Save Website</button></p>
+</form></div>
+<%- include('../partials/admin-footer') %>

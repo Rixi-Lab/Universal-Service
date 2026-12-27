@@ -1,0 +1,102 @@
+<%- include('../partials/header') %>
+<%
+  const _waBase = typeof waBase !== 'undefined' ? waBase : '';
+  const _selCat = query.category ? String(query.category) : '';
+%>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> <span>/</span> <span>Products</span></div>
+    <h1>Shop Products</h1>
+    <p>Original mobile &amp; computer accessories — shop par visit karke ya WhatsApp karke availability check karein.</p>
+  </div>
+</section>
+
+<div class="container">
+  <section class="block" style="padding-top:32px">
+    <div class="filter-panel reveal">
+      <form method="get" action="/products" class="filter-bar">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="productSearch" name="search" type="search" placeholder="Product search karein (charger, cable, mouse)..." value="<%= query.search || '' %>" aria-label="Search products">
+        </div>
+        <select id="productCategory" name="category" class="filter-select" aria-label="Filter by category">
+          <option value="">Sab Category</option>
+          <% categories.forEach(c => { %>
+            <option value="<%= c._id %>" <%= _selCat === String(c._id) ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+        <button class="btn btn-blue" type="submit">Search</button>
+      </form>
+
+      <% if (categories.length) { %>
+        <div class="cat-pills">
+          <button type="button" class="cat-pill <%= !_selCat ? 'active' : '' %>" data-cat="">All</button>
+          <% categories.forEach(c => { %>
+            <button type="button" class="cat-pill <%= _selCat === String(c._id) ? 'active' : '' %>" data-cat="<%= c._id %>"><%= c.name %></button>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="results-count" id="productCount"><%= products.length %> product<%= products.length === 1 ? '' : 's' %> mil rahe hain</div>
+
+    <% if (products.length) { %>
+      <div class="grid-products">
+        <% products.forEach(p => {
+          const _catId = p.category ? String(p.category._id) : '';
+          const _catName = p.category ? p.category.name : '';
+          const _off = (p.mrp > p.sellingPrice && p.mrp > 0) ? Math.round((p.mrp - p.sellingPrice) / p.mrp * 100) : 0;
+        %>
+          <div class="card product-card reveal" data-product-card data-cat="<%= _catId %>" data-search="<%= (p.name + ' ' + _catName + ' ' + (p.brand || '')).toLowerCase() %>">
+            <div class="product-media">
+              <div class="product-badges">
+                <span class="badge <%= p.stockQty > 0 ? 'badge-stock' : 'badge-out' %>"><%= p.stockQty > 0 ? 'In Stock' : 'Out of Stock' %></span>
+                <% if (_off > 0) { %><span class="badge badge-discount"><%= _off %>% OFF</span><% } %>
+              </div>
+              <% if (p.photo) { %>
+                <img src="<%= p.photo %>" alt="<%= p.name %>">
+              <% } else { %>
+                <div class="product-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  <span><%= p.brand || _catName || 'Accessory' %></span>
+                </div>
+              <% } %>
+            </div>
+            <div class="product-body">
+              <% if (_catName || p.brand) { %>
+                <div class="product-cat"><%= _catName %><%= _catName && p.brand ? ' • ' : '' %><%= p.brand || '' %></div>
+              <% } %>
+              <h3><%= p.name %></h3>
+              <div class="product-price-row">
+                <span class="price">Rs. <%= p.sellingPrice %></span>
+                <% if (p.mrp > p.sellingPrice) { %><span class="product-mrp">Rs. <%= p.mrp %></span><% } %>
+              </div>
+              <div class="product-foot">
+                <span class="product-note">Shop par available</span>
+                <% if (_waBase) { %>
+                  <a class="btn btn-green btn-sm" href="<%= _waBase %>?text=<%= encodeURIComponent('Hi, mujhe ' + p.name + ' (Rs. ' + p.sellingPrice + ') chahiye. Kya available hai?') %>" target="_blank" rel="noopener">Enquire</a>
+                <% } else if (settings.phone) { %>
+                  <a class="btn btn-blue btn-sm" href="tel:<%= settings.phone %>">Call</a>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <div class="empty-state" id="productEmpty" style="display:<%= products.length ? 'none' : 'block' %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+      <h3>Koi product nahi mila</h3>
+      <p>Filter clear karke dekhein ya shop par call/WhatsApp karke poochein.</p>
+      <a class="btn btn-blue btn-sm" href="/products">Show All Products</a>
+    </div>
+
+    <p class="muted" style="text-align:center;margin-top:26px;font-size:14px">
+      Products shop par milenge. Bulk ya special order ke liye call / WhatsApp karein.
+    </p>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>

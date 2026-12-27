@@ -1,0 +1,13 @@
+<%- include('../partials/admin-header') %>
+<div class="card"><h3>Nayi Category</h3>
+<form method="post" action="/admin/categories">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="row"><div><label>Category Name</label><input name="name" required></div>
+<div><label>Display Order</label><input type="number" name="displayOrder" value="0"></div></div>
+<p><button class="btn">Add Category</button></p></form></div>
+<div class="table-wrap" style="margin-top:16px"><table><tr><th>Category</th><th>Order</th><th></th></tr>
+<% categories.forEach(c => { %><tr><td><%= c.name %></td><td><%= c.displayOrder %></td><td>
+<form method="post" action="/admin/categories/<%= c._id %>/delete" onsubmit="return confirm('Delete karein?')">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-red">Delete</button></form>
+</td></tr><% }) %></table></div>
+<%- include('../partials/admin-footer') %>

@@ -1,0 +1,93 @@
+<%- include('../partials/header') %>
+<% const _waBase = typeof waBase !== 'undefined' ? waBase : ''; %>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> <span>/</span> <span>Contact</span></div>
+    <h1>Contact Us</h1>
+    <p>Humein call, WhatsApp ya neeche diye form se message bhejein — hum aapki madad ke liye ready hain.</p>
+  </div>
+</section>
+
+<div class="container">
+  <section class="block" style="padding-top:32px">
+    <% if (sent) { %>
+      <div class="alert alert-success">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span>Dhanyavaad! Aapka message mil gaya. Hum jald sampark karenge.</span>
+      </div>
+    <% } %>
+
+    <div class="contact-shell reveal">
+      <div class="contact-info">
+        <div>
+          <span class="badge <%= status.open ? 'badge-open' : 'badge-closed' %>" style="margin-bottom:12px">
+            <span class="status-dot"></span><%= status.label %>
+          </span>
+          <h3><%= settings.shopName %></h3>
+          <p class="c-lead">Owner: <%= settings.ownerName %></p>
+        </div>
+
+        <div class="info-list">
+          <div class="info-item">
+            <span class="info-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <div><strong>Address</strong><span><%= settings.address %></span></div>
+          </div>
+          <% if (settings.phone) { %>
+            <div class="info-item">
+              <span class="info-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+              <div><strong>Phone</strong><a href="tel:<%= settings.phone %>"><%= settings.phone %></a></div>
+            </div>
+          <% } %>
+          <% if (settings.email) { %>
+            <div class="info-item">
+              <span class="info-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+              <div><strong>Email</strong><a href="mailto:<%= settings.email %>"><%= settings.email %></a></div>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="contact-actions">
+          <% if (_waBase) { %><a class="btn btn-green btn-sm" href="<%= _waBase %>" target="_blank" rel="noopener">WhatsApp karein</a><% } %>
+          <% if (settings.mapLink) { %><a class="btn btn-outline btn-sm" href="<%= settings.mapLink %>" target="_blank" rel="noopener">Google Map &rarr;</a><% } %>
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <h3>Enquiry bhejein</h3>
+        <p class="c-sub">Kisi bhi service ya product ka rate jaanne ke liye message bhejein.</p>
+        <form method="post" action="/enquiry">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="from" value="contact">
+          <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+          <label for="cName">Aapka Naam</label>
+          <input id="cName" name="name" placeholder="Apna poora naam likhein" required maxlength="100">
+          <label for="cPhone">Mobile Number</label>
+          <input id="cPhone" name="phone" placeholder="10-digit mobile number" required maxlength="20" inputmode="tel">
+          <label for="cMsg">Message</label>
+          <textarea id="cMsg" name="message" placeholder="Apna sawaal ya requirement likhein..." required maxlength="1000" rows="4"></textarea>
+          <p style="margin:16px 0 0"><button class="btn btn-big" type="submit" style="width:100%">Send Enquiry &rarr;</button></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="card timing-card reveal" style="margin-top:24px">
+      <div class="timing-head">
+        <h3>Shop Timing</h3>
+        <span class="badge <%= status.open ? 'badge-open' : 'badge-closed' %>">
+          <span class="status-dot"></span><%= status.label %>
+        </span>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+        <% (settings.openingHours || []).forEach(h => { %>
+          <div class="timing-row <%= h.isClosed ? 'is-closed' : '' %>" data-day="<%= h.day %>">
+            <span class="t-day"><%= h.day %></span>
+            <span class="t-val"><%= h.isClosed ? 'Closed' : h.open + ' - ' + h.close %></span>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <meta name="description" content="<%= settings.metaDescription || '' %>">
+  <meta property="og:title" content="<%= settings.shopName %>">
+  <meta property="og:description" content="<%= settings.metaDescription || '' %>">
+  <meta name="theme-color" content="#092147">
+  <% if (settings.favicon) { %><link rel="icon" href="<%= settings.favicon %>"><% } %>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%
+  const _path = typeof currentPath !== 'undefined' ? currentPath : '/';
+  const _initials = (settings.shopName || 'UC').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'UC';
+%>
+<% if (settings.offerBanner && settings.offerBanner.isActive && settings.offerBanner.text) { %>
+  <div class="offer" id="offerBar">
+    <span><%= settings.offerBanner.text %></span>
+    <button type="button" class="offer-close" id="offerClose" aria-label="Close offer">&times;</button>
+  </div>
+<% } %>
+<header class="site">
+  <div class="container bar">
+    <a class="logo" href="/">
+      <% if (settings.logo) { %>
+        <img src="<%= settings.logo %>" alt="<%= settings.shopName %> logo">
+      <% } else { %>
+        <span class="logo-mark"><%= _initials %></span>
+      <% } %>
+      <span class="logo-text">
+        <span><%= settings.shopName %></span>
+        <span class="logo-sub"><%= status.open ? 'Open Now' : 'Currently Closed' %></span>
+      </span>
+    </a>
+
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+
+    <nav class="main" id="mainNav" aria-label="Main navigation">
+      <button type="button" class="nav-close-btn" id="navClose" aria-label="Close menu">&times;</button>
+      <a class="nav-link <%= _path === '/' ? 'active' : '' %>" href="/">Home</a>
+      <a class="nav-link <%= _path === '/services' ? 'active' : '' %>" href="/services">Services</a>
+      <a class="nav-link <%= _path === '/products' ? 'active' : '' %>" href="/products">Products</a>
+      <a class="nav-link <%= _path === '/contact' ? 'active' : '' %>" href="/contact">Contact</a>
+      <% if (settings.phone) { %>
+        <a class="btn btn-sm nav-cta" href="tel:<%= settings.phone %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Call Now
+        </a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<div class="nav-backdrop" id="navBackdrop"></div>

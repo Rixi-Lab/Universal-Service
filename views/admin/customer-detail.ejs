@@ -1,0 +1,23 @@
+<%- include('../partials/admin-header') %>
+<% if (!customer) { %><div class="alert alert-error">Customer nahi mila.</div><% } else { %>
+<div class="stat-grid">
+<div class="stat"><div class="muted">Customer</div><div class="v" style="font-size:20px"><%= customer.name %></div><div><%= customer.mobile || '' %></div></div>
+<div class="stat"><div class="muted">Total Kharid</div><div class="v"><%= moneyFmt(customer.totalPurchase) %></div></div>
+<div class="stat"><div class="muted">Udhaar Pending</div><div class="v" style="color:var(--red)"><%= moneyFmt(customer.pendingBalance) %></div></div>
+</div>
+<% if (customer.pendingBalance > 0) { %><div class="card"><h3>Udhaar Jama karein</h3>
+<form method="post" action="/admin/customers/<%= customer._id %>/payment">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="row"><div><label>Amount (Rs.)</label><input type="number" step="0.01" name="amount" value="<%= customer.pendingBalance %>" required></div>
+<div><label>Mode</label><select name="mode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option></select></div>
+<div><label>Note</label><input name="note"></div></div>
+<p><button class="btn btn-green">Payment Record karein</button></p></form></div><% } %>
+<div class="card" style="margin-top:14px"><h3>Bills</h3><div class="table-wrap"><table>
+<tr><th>Bill No</th><th>Total</th><th>Balance</th><th>Status</th><th>Date</th></tr>
+<% bills.forEach(b => { %><tr><td><a href="/admin/bills/<%= b._id %>"><%= b.billNumber %></a></td>
+<td><%= moneyFmt(b.grandTotal) %></td><td><%= moneyFmt(b.balanceDue) %></td><td><%= b.status %></td><td><%= dateFmt(b.createdAt) %></td></tr><% }) %>
+</table></div></div>
+<div class="card" style="margin-top:14px"><h3>Payments</h3>
+<% payments.forEach(p => { %><p><%= dateFmt(p.createdAt) %> - <%= moneyFmt(p.amount) %> (<%= p.mode %>) <%= p.note || '' %></p><% }) %>
+</div><% } %>
+<%- include('../partials/admin-footer') %>
