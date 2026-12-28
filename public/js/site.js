@@ -54,9 +54,14 @@
     });
   }
 
-  // Highlight today's row in shop timings
+  // Highlight today's row in shop timings (Indian Standard Time)
   var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  var todayName = days[new Date().getDay()].toLowerCase();
+  var todayName = '';
+  try {
+    todayName = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'Asia/Kolkata' }).format(new Date()).toLowerCase();
+  } catch (e) {
+    todayName = days[new Date().getDay()].toLowerCase();
+  }
   document.querySelectorAll('[data-day]').forEach(function (row) {
     var d = (row.getAttribute('data-day') || '').toLowerCase();
     if (d && (d === todayName || d.indexOf(todayName.slice(0, 3)) === 0)) {
@@ -126,7 +131,7 @@
       card.style.display = show ? '' : 'none';
       if (show) visible++;
     });
-    if (prodCount) prodCount.textContent = visible + ' product' + (visible === 1 ? '' : 's') + ' mil rahe hain';
+    if (prodCount) prodCount.textContent = visible + ' product' + (visible === 1 ? '' : 's') + ' found';
     if (prodEmpty) prodEmpty.style.display = visible === 0 ? '' : 'none';
   }
   if (prodSearch && prodCards.length) {

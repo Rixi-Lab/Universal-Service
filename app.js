@@ -6,6 +6,7 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const { csrf } = require('./middleware');
 const { getMongoUri } = require('./config/db');
+const { formatTime12, formatDateTimeIST } = require('./utils');
 
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 16) {
   console.error('ERROR: SESSION_SECRET missing/short in .env. App will not start. Set a long random secret.');
@@ -34,18 +35,19 @@ app.use(session({
 }));
 app.use(csrf);
 app.locals.moneyFmt = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-app.locals.dateFmt = d => new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+app.locals.dateFmt = formatDateTimeIST;
+app.locals.timeFmt = formatTime12;
 
 app.use('/', require('./routes/public'));
 app.use('/admin', require('./routes/admin'));
 app.use('/admin', require('./routes/billing'));
 app.use('/admin', require('./routes/reports'));
 
-app.use((req, res) => res.status(404).render('public/error', { title: 'Page not found', message: 'Ye page nahi mila.' }));
+app.use((req, res) => res.status(404).render('public/error', { title: 'Page not found', message: 'The page you are looking for could not be found.' }));
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error(err);
   const status = err.code === 'LIMIT_FILE_SIZE' ? 400 : (err.status || 500);
-  res.status(status).render('public/error', { title: 'Error', message: status === 500 ? 'Kuch galat ho gaya. Please try again.' : err.message });
+  res.status(status).render('public/error', { title: 'Error', message: status === 500 ? 'Something went wrong. Please try again.' : err.message });
 });
 module.exports = app;

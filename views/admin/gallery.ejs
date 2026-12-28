@@ -1,9 +1,9 @@
 <%- include('../partials/admin-header') %>
-<div class="card"><h3>Photo Upload karein</h3>
+<div class="card"><h3>Upload Photos</h3>
 <form method="post" action="/admin/gallery?_csrf=<%= csrfToken %>" enctype="multipart/form-data">
-<label>Photos (ek saath kai, max 5MB each)</label><input type="file" name="photos" accept="image/*" multiple required>
+<label>Photos (multiple allowed, max 5MB each)</label><input type="file" name="photos" accept="image/*" multiple required>
 <label>Caption</label><input name="caption">
-<label>Display Order (chhota number pehle)</label><input type="number" name="displayOrder" value="0">
+<label>Display Order (smaller number shows first)</label><input type="number" name="displayOrder" value="0">
 <p><button class="btn">Upload</button></p></form></div>
 <div class="grid" style="margin-top:16px">
 <% images.forEach(g => { %><div class="card"><img src="<%= g.imagePath %>">
@@ -12,7 +12,7 @@
 <label>Caption</label><input name="caption" value="<%= g.caption || '' %>">
 <label>Order</label><input type="number" name="displayOrder" value="<%= g.displayOrder %>">
 <p><button class="btn btn-sm btn-blue">Save</button></p></form>
-<form method="post" action="/admin/gallery/<%= g._id %>/delete" onsubmit="return confirm('Photo delete karein?')">
+<form method="post" action="/admin/gallery/<%= g._id %>/delete" onsubmit="return confirm('Delete this photo?')">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 <button class="btn btn-sm btn-red">Delete</button></form></div><% }) %>
 </div>

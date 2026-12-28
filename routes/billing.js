@@ -2,7 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { Product, Service, Customer, Bill, Payment, StockLog, Counter } = require('../models');
 const { requireAuth, requireAdmin } = require('../middleware');
-const { getSettings, money, num, escRegex, sendCsv } = require('../utils');
+const { getSettings, money, num, escRegex, sendCsv, getNowIST, istDateStr } = require('../utils');
 const router = express.Router();
 router.use(requireAuth);
 router.use(async (req, res, next) => {
@@ -38,7 +38,7 @@ router.get('/billing/search-customer', async (req, res, next) => {
 });
 
 async function nextBillNumber(prefix) {
-  const year = new Date().getFullYear();
+  const year = getNowIST().year;
   const counter = await Counter.findOneAndUpdate(
     { name: `bill-${year}` }, { $inc: { seq: 1 } }, { new: true, upsert: true });
   return `${prefix}-${year}-${String(counter.seq).padStart(4, '0')}`;
@@ -51,7 +51,7 @@ router.post('/billing', async (req, res, next) => {
     let rawItems;
     try { rawItems = JSON.parse(req.body.itemsJson || '[]'); } catch { rawItems = []; }
     if (!Array.isArray(rawItems) || !rawItems.length) {
-      flash(req, 'Bill mein kam se kam ek item add karo.', 'error');
+      flash(req, 'Please add at least one item to the bill.', 'error');
       return res.redirect('/admin/billing/new');
     }
     const override = req.body.overrideStock === 'on' && req.session.role === 'admin';
@@ -73,7 +73,7 @@ router.post('/billing', async (req, res, next) => {
         // Roll back earlier deductions
         for (const d of deducted) await Product.findByIdAndUpdate(d.id, { $inc: { stockQty: d.qty } });
         const p = await Product.findById(id);
-        flash(req, `Stock kam hai: "${p ? p.name : 'product'}" mein sirf ${p ? p.stockQty : 0} bacha hai, bill mein ${qty} manga hai.`, 'error');
+        flash(req, `Insufficient stock: only ${p ? p.stockQty : 0} left for "${p ? p.name : 'product'}", but ${qty} requested.`, 'error');
         return res.redirect('/admin/billing/new');
       }
       deducted.push({ id, qty });
@@ -102,7 +102,7 @@ router.post('/billing', async (req, res, next) => {
     }
     if (!items.length) {
       for (const d of deducted) await Product.findByIdAndUpdate(d.id, { $inc: { stockQty: d.qty } });
-      flash(req, 'Koi valid item nahi mila.', 'error');
+      flash(req, 'No valid items found.', 'error');
       return res.redirect('/admin/billing/new');
     }
     // Server-side totals
@@ -140,7 +140,7 @@ router.post('/billing', async (req, res, next) => {
       if (customer.name !== customerName && customerName !== 'Walk-in Customer') { customer.name = customerName; await customer.save(); }
     } else if (balanceDue > 0) {
       for (const d of deducted) await Product.findByIdAndUpdate(d.id, { $inc: { stockQty: d.qty } });
-      flash(req, 'Udhaar/partial bill ke liye customer ka mobile number zaroor dalo.', 'error');
+      flash(req, 'Customer mobile number is required for credit or partial bills.', 'error');
       return res.redirect('/admin/billing/new');
     }
 
@@ -160,7 +160,7 @@ router.post('/billing', async (req, res, next) => {
     if (amountReceived > 0) await Payment.create({ bill: bill._id, customer: customer ? customer._id : undefined,
       amount: amountReceived, mode: paymentMode === 'partial' ? (req.body.partialMode || 'cash') : paymentMode,
       note: 'Bill payment', receivedBy: req.session.userId });
-    flash(req, `Bill ${bill.billNumber} ban gaya. Total Rs. ${grandTotal}`);
+    flash(req, `Bill ${bill.billNumber} created. Total: Rs. ${grandTotal}`);
     res.redirect('/admin/bills/' + bill._id + '?created=1');
   } catch (e) {
     for (const d of deducted) await Product.findByIdAndUpdate(d.id, { $inc: { stockQty: d.qty } }).catch(() => {});
@@ -179,8 +179,8 @@ router.get('/bills', async (req, res, next) => {
     if (req.query.status) q.status = req.query.status;
     if (req.query.from || req.query.to) {
       q.createdAt = {};
-      if (req.query.from) q.createdAt.$gte = new Date(req.query.from + 'T00:00:00');
-      if (req.query.to) q.createdAt.$lte = new Date(req.query.to + 'T23:59:59.999');
+      if (req.query.from) q.createdAt.$gte = new Date(req.query.from + 'T00:00:00+05:30');
+      if (req.query.to) q.createdAt.$lte = new Date(req.query.to + 'T23:59:59.999+05:30');
     }
     const page = Math.max(1, num(req.query.page, 1)), per = 30;
     const [bills, total] = await Promise.all([
@@ -194,12 +194,12 @@ router.get('/bills/export.csv', requireAdmin, async (req, res, next) => {
     const q = {};
     if (req.query.from || req.query.to) {
       q.createdAt = {};
-      if (req.query.from) q.createdAt.$gte = new Date(req.query.from + 'T00:00:00');
-      if (req.query.to) q.createdAt.$lte = new Date(req.query.to + 'T23:59:59.999');
+      if (req.query.from) q.createdAt.$gte = new Date(req.query.from + 'T00:00:00+05:30');
+      if (req.query.to) q.createdAt.$lte = new Date(req.query.to + 'T23:59:59.999+05:30');
     }
     const bills = await Bill.find(q).sort({ createdAt: 1 }).limit(5000);
     sendCsv(res, 'bills.csv', [['Bill Number','Date','Customer','Mobile','Subtotal','Discount','GST','Grand Total','Received','Balance Due','Payment Mode','Status'],
-      ...bills.map(b => [b.billNumber, b.createdAt.toISOString().slice(0, 10), b.customerName, b.customerMobile || '',
+      ...bills.map(b => [b.billNumber, istDateStr(b.createdAt), b.customerName, b.customerMobile || '',
         b.subtotal, b.discountAmount, b.gstAmount, b.grandTotal, b.amountReceived, b.balanceDue, b.paymentMode, b.status])]);
   } catch (e) { next(e); }
 });
@@ -255,7 +255,7 @@ router.post('/bills/:id/cancel', requireAdmin, async (req, res, next) => {
     bill.cancelReason = String(req.body.reason || '').trim();
     bill.balanceDue = 0;
     await bill.save();
-    flash(req, `Bill ${bill.billNumber} cancelled, stock wapas aa gaya.`);
+    flash(req, `Bill ${bill.billNumber} cancelled and stock restored.`);
     res.redirect('/admin/bills/' + bill._id);
   } catch (e) { next(e); }
 });

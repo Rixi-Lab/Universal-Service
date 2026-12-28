@@ -4,7 +4,7 @@ const rateLimit = require('express-rate-limit');
 const mongoose = require('mongoose');
 const { User, Service, Category, Product, StockLog, Customer, Bill, Payment, Enquiry, GalleryImage } = require('../models');
 const { requireAuth, requireAdmin, upload, saveUpload, deleteUpload } = require('../middleware');
-const { getSettings, defaultHours, money, num, escRegex } = require('../utils');
+const { getSettings, defaultHours, money, num, escRegex, getISTDayStart, getISTMonthStart } = require('../utils');
 const router = express.Router();
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false,
   message: 'Too many login tries. Wait 15 minutes.' });
@@ -46,9 +46,8 @@ router.use(async (req, res, next) => {
 
 router.get('/', async (req, res, next) => {
   try {
-    const now = new Date();
-    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const dayStart = getISTDayStart();
+    const monthStart = getISTMonthStart();
     const agg = async from => (await Bill.aggregate([
       { $match: { status: { $ne: 'cancelled' }, createdAt: { $gte: from } } },
       { $group: { _id: null, total: { $sum: '$grandTotal' }, count: { $sum: 1 } } }]))[0] || { total: 0, count: 0 };
@@ -301,11 +300,11 @@ router.get('/products/:id/stock-log', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// ---- Customers & udhaar ----
+// ---- Customers & credit ----
 router.get('/customers', async (req, res, next) => {
   try {
     const q = req.query.search ? { $or: [{ name: new RegExp(escRegex(req.query.search), 'i') }, { mobile: new RegExp(escRegex(req.query.search)) }] } : {};
-    res.render('admin/customers', { title: 'Customers & Udhaar', customers: await Customer.find(q).sort({ pendingBalance: -1, name: 1 }).limit(200), query: req.query });
+    res.render('admin/customers', { title: 'Customers & Credit', customers: await Customer.find(q).sort({ pendingBalance: -1, name: 1 }).limit(200), query: req.query });
   } catch (e) { next(e); }
 });
 router.post('/customers', async (req, res, next) => {
@@ -339,7 +338,7 @@ router.post('/customers/:id/payment', async (req, res, next) => {
       bill.amountReceived = money(bill.amountReceived + pay);
       bill.status = bill.balanceDue <= 0 ? 'paid' : 'partial';
       await bill.save();
-      await Payment.create({ bill: bill._id, customer: customer._id, amount: pay, mode: req.body.mode || 'cash', note: req.body.note || 'Udhaar payment', receivedBy: req.session.userId });
+      await Payment.create({ bill: bill._id, customer: customer._id, amount: pay, mode: req.body.mode || 'cash', note: req.body.note || 'Credit payment', receivedBy: req.session.userId });
       left = money(left - pay);
     }
     if (left > 0) await Payment.create({ customer: customer._id, amount: left, mode: req.body.mode || 'cash', note: req.body.note || 'Advance / extra payment', receivedBy: req.session.userId });

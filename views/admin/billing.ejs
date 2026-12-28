@@ -9,11 +9,11 @@
         <h3>Customer Details</h3>
         <div class="row">
           <div>
-            <label for="customerName">Customer Naam</label>
+            <label for="customerName">Customer Name</label>
             <input name="customerName" id="customerName" placeholder="Walk-in Customer">
           </div>
           <div>
-            <label for="customerMobile">Mobile Number (udhaar ke liye zaroori)</label>
+            <label for="customerMobile">Mobile Number (required for credit)</label>
             <input name="customerMobile" id="customerMobile" inputmode="tel" placeholder="10 digit mobile">
             <div id="customerHint" class="muted" style="font-size:12.5px;margin-top:4px"></div>
           </div>
@@ -21,11 +21,11 @@
       </div>
 
       <div class="card" style="margin-top:16px">
-        <h3>Product Add karein <span class="badge badge-soft">F2 Search</span></h3>
-        <input id="productSearch" placeholder="Product naam / SKU / barcode type karein..." autocomplete="off">
+        <h3>Add Product <span class="badge badge-soft">F2 Search</span></h3>
+        <input id="productSearch" placeholder="Type product name / SKU / barcode..." autocomplete="off">
         <div class="search-results" id="searchResults" style="display:none"></div>
 
-        <h3 style="margin-top:22px">Service Add karein</h3>
+        <h3 style="margin-top:22px">Add Service</h3>
         <div class="row" style="align-items:end">
           <div style="flex:2">
             <label for="serviceSelect">Service</label>
@@ -37,14 +37,14 @@
             <label for="serviceQty">Qty / Pages</label>
             <input type="number" id="serviceQty" value="1" min="1" placeholder="Qty / Pages">
           </div>
-          <button type="button" class="btn btn-blue" style="flex:0 0 auto;height:44px" onclick="addService()">+ Service</button>
+          <button type="button" class="btn btn-blue pos-inline-btn" style="flex:0 0 auto;height:44px" onclick="addService()">+ Service</button>
         </div>
 
-        <h3 style="margin-top:22px">Custom Item (ek baar ka kaam)</h3>
+        <h3 style="margin-top:22px">Custom Item (one-time charge)</h3>
         <div class="row" style="align-items:end">
           <div style="flex:2">
-            <label for="customName">Item / Kaam</label>
-            <input id="customName" placeholder="Item / kaam ka naam">
+            <label for="customName">Item / Work</label>
+            <input id="customName" placeholder="Item or work description">
           </div>
           <div style="min-width:110px">
             <label for="customRate">Rate Rs.</label>
@@ -54,7 +54,7 @@
             <label for="customQty">Qty</label>
             <input type="number" id="customQty" value="1" min="1">
           </div>
-          <button type="button" class="btn btn-grey" style="flex:0 0 auto;height:44px" onclick="addCustom()">+ Custom</button>
+          <button type="button" class="btn btn-grey pos-inline-btn" style="flex:0 0 auto;height:44px" onclick="addCustom()">+ Custom</button>
         </div>
       </div>
 
@@ -66,7 +66,7 @@
               <tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr>
             </thead>
             <tbody id="itemsBody">
-              <tr id="emptyRow"><td colspan="5" class="muted" style="text-align:center;padding:24px">Abhi koi item nahi. Upar se product / service add karein.</td></tr>
+              <tr id="emptyRow"><td colspan="5" class="muted" style="text-align:center;padding:24px">No items added yet. Add a product or service above.</td></tr>
             </tbody>
           </table>
         </div>
@@ -80,8 +80,8 @@
         <label>Discount</label>
         <div class="row">
           <select name="discountType" id="discountType" style="min-width:110px">
-            <option value="amount">Rs. mein</option>
-            <option value="percent">% mein</option>
+            <option value="amount">In Rs.</option>
+            <option value="percent">In %</option>
           </select>
           <input type="number" step="0.01" min="0" name="discountValue" id="discountValue" value="0" style="min-width:100px">
         </div>
@@ -91,17 +91,17 @@
           <option value="cash">Cash</option>
           <option value="upi">UPI</option>
           <option value="card">Card</option>
-          <option value="partial">Partial (kuch abhi, kuch udhaar)</option>
-          <option value="credit">Poora Udhaar</option>
+          <option value="partial">Partial (part paid, rest due)</option>
+          <option value="credit">Full Credit</option>
         </select>
 
-        <label for="amountReceived">Kitna Paisa Mila (Rs.)</label>
-        <input type="number" step="0.01" min="0" name="amountReceived" id="amountReceived" placeholder="Khali = poora mila">
+        <label for="amountReceived">Amount Received (Rs.)</label>
+        <input type="number" step="0.01" min="0" name="amountReceived" id="amountReceived" placeholder="Blank = full amount paid">
 
         <% if (role === 'admin') { %>
           <label class="check" style="background:#fff7ed;border:1px solid #fed7aa;padding:10px 12px;border-radius:10px">
             <input type="checkbox" name="overrideStock">
-            <span style="font-size:12.5px">Stock kam ho tab bhi bill banayein (admin override)</span>
+            <span style="font-size:12.5px">Allow billing even with low stock (admin override)</span>
           </label>
         <% } %>
 
@@ -113,7 +113,7 @@
           <div class="t-amt">Rs. <span id="grandTotal">0</span></div>
         </div>
 
-        <button class="btn btn-big" type="submit" id="saveBtn" style="width:100%">Bill Banayein (F9)</button>
+        <button class="btn btn-big" type="submit" id="saveBtn" style="width:100%">Create Bill (F9)</button>
       </div>
     </div>
   </div>

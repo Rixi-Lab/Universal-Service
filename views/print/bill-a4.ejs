@@ -5,12 +5,12 @@ h1{margin:0;color:#0b2a5b}table{width:100%;border-collapse:collapse;margin:16px 
 th,td{border:1px solid #ccc;padding:8px;text-align:left}th{background:#eff6ff}
 .right{text-align:right}.total{font-size:19px;font-weight:bold}
 @media print{.noprint{display:none}}</style></head><body>
-<button class="noprint" onclick="window.print()" style="padding:10px 22px;font-size:16px">Print karein</button>
+<button class="noprint" onclick="window.print()" style="padding:10px 22px;font-size:16px">Print</button>
 <div class="head"><h1><%= settings.shopName %></h1>
 <p><%= settings.tagline %><br><%= settings.address %>
 <% if (settings.phone) { %><br>Phone: <%= settings.phone %><% } %>
 <% if (settings.gstin) { %><br>GSTIN: <%= settings.gstin %><% } %></p></div>
-<p><strong>Bill No:</strong> <%= bill.billNumber %> &nbsp; <strong>Date:</strong> <%= new Date(bill.createdAt).toLocaleString('en-IN') %><br>
+<p><strong>Bill No:</strong> <%= bill.billNumber %> &nbsp; <strong>Date:</strong> <%= dateFmt(bill.createdAt) %><br>
 <strong>Customer:</strong> <%= bill.customerName %> <%= bill.customerMobile || '' %></p>
 <table><tr><th>#</th><th>Item</th><th>Qty</th><th>Rate</th><th class="right">Amount</th></tr>
 <% bill.items.forEach((i,idx) => { %><tr><td><%= idx+1 %></td><td><%= i.name %></td><td><%= i.qty %></td>

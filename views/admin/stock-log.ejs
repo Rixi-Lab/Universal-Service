@@ -1,5 +1,5 @@
 <%- include('../partials/admin-header') %>
-<div class="card"><h3><%= product ? product.name : '' %> - abhi stock: <%= product ? product.stockQty : '' %></h3>
+<div class="card"><h3><%= product ? product.name : '' %> - Current Stock: <%= product ? product.stockQty : '' %></h3>
 <div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th>Qty Change</th><th>Stock After</th><th>Supplier / Reason</th></tr>
 <% logs.forEach(l => { %><tr><td><%= dateFmt(l.createdAt) %></td><td><%= l.type %></td>
 <td><%= l.qtyChange > 0 ? '+' : '' %><%= l.qtyChange %></td><td><%= l.stockAfter %></td>

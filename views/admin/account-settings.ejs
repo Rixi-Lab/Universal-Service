@@ -2,31 +2,31 @@
 <div class="card"><h3>Account &amp; Bill Settings</h3>
 <form method="post" action="/admin/settings/account">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<div class="row"><div><label>Aapka Naam</label><input name="name" value="<%= me.name %>"></div>
+<div class="row"><div><label>Your Name</label><input name="name" value="<%= me.name %>"></div>
 <div><label>Login Email</label><input type="email" name="email" value="<%= me.email %>"></div></div>
-<div class="row"><div><label>Current Password (password badalne ke liye)</label><input type="password" name="currentPassword"></div>
-<div><label>New Password (kam se kam 8 character)</label><input type="password" name="newPassword"></div></div>
-<hr><div class="row"><div><label>GSTIN (agar hai)</label><input name="gstin" value="<%= settings.gstin || '' %>"></div>
+<div class="row"><div><label>Current Password (required to change password)</label><input type="password" name="currentPassword"></div>
+<div><label>New Password (at least 8 characters)</label><input type="password" name="newPassword"></div></div>
+<hr><div class="row"><div><label>GSTIN (if applicable)</label><input name="gstin" value="<%= settings.gstin || '' %>"></div>
 <div><label>Bill Prefix</label><input name="billPrefix" value="<%= settings.billPrefix %>"></div>
 <div><label>Default Print</label><select name="defaultPrintFormat">
 <option value="thermal" <%= settings.defaultPrintFormat==='thermal'?'selected':'' %>>Thermal 80mm</option>
 <option value="a4" <%= settings.defaultPrintFormat==='a4'?'selected':'' %>>A4</option></select></div></div>
-<label>Bill ke neeche message</label><input name="billFooterMessage" value="<%= settings.billFooterMessage %>">
-<div class="check"><input type="checkbox" name="gstEnabled" <%= settings.gstEnabled ? 'checked' : '' %>><span>Bill mein GST lagayein</span></div>
+<label>Bill Footer Message</label><input name="billFooterMessage" value="<%= settings.billFooterMessage %>">
+<div class="check"><input type="checkbox" name="gstEnabled" <%= settings.gstEnabled ? 'checked' : '' %>><span>Apply GST on bills</span></div>
 <p><button class="btn btn-big">Save Settings</button></p></form></div>
 
-<div class="card" style="margin-top:16px"><h3>Staff Login Banayein</h3>
-<p class="muted">Staff sirf bill bana sakta hai aur stock dekh sakta hai. Website settings, reports aur bill cancel admin hi kar sakta hai.</p>
+<div class="card" style="margin-top:16px"><h3>Create Staff Login</h3>
+<p class="muted">Staff can only create bills and view stock. Only an admin can manage website settings, reports, and bill cancellations.</p>
 <form method="post" action="/admin/staff">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<div class="row"><div><label>Staff Naam</label><input name="name" required></div>
+<div class="row"><div><label>Staff Name</label><input name="name" required></div>
 <div><label>Email</label><input type="email" name="email" required></div>
 <div><label>Password</label><input type="password" name="password" required></div></div>
-<p><button class="btn">Staff Add karein</button></p></form>
-<div class="table-wrap"><table><tr><th>Naam</th><th>Email</th><th>Role</th><th>Active</th><th></th></tr>
+<p><button class="btn">Add Staff</button></p></form>
+<div class="table-wrap"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th></th></tr>
 <% staff.forEach(u => { %><tr><td><%= u.name %></td><td><%= u.email %></td><td><%= u.role %></td><td><%= u.isActive ? 'Yes' : 'No' %></td>
 <td><form method="post" action="/admin/staff/<%= u._id %>/toggle">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<button class="btn btn-sm btn-grey"><%= u.isActive ? 'Band karein' : 'Chalu karein' %></button></form></td></tr><% }) %>
+<button class="btn btn-sm btn-grey"><%= u.isActive ? 'Deactivate' : 'Activate' %></button></form></td></tr><% }) %>
 </table></div></div>
 <%- include('../partials/admin-footer') %>

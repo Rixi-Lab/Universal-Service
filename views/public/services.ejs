@@ -5,7 +5,7 @@
   <div class="container">
     <div class="breadcrumb"><a href="/">Home</a> <span>/</span> <span>Services</span></div>
     <h1>Our Services</h1>
-    <p>CSC online work, form filling, printing, photocopy, mobile repairing &amp; accessories — fast, reliable aur sahi rate par.</p>
+    <p>CSC online work, form filling, printing, photocopy, mobile repairing &amp; accessories — fast, reliable, and fairly priced.</p>
   </div>
 </section>
 
@@ -15,7 +15,7 @@
       <div class="filter-bar">
         <div class="search-field">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="serviceSearch" type="search" placeholder="Service search karein (jaise: Xerox, Repair, Form)..." aria-label="Search services">
+          <input id="serviceSearch" type="search" placeholder="Search services (e.g., Xerox, Repair, Form)..." aria-label="Search services">
         </div>
         <span class="badge badge-soft" id="serviceCount"><%= services.length %> service<%= services.length === 1 ? '' : 's' %> available</span>
       </div>
@@ -33,13 +33,13 @@
           <p class="desc"><%= s.description || 'Fast and trusted service at our centre.' %></p>
           <div class="service-foot">
             <% if (s.startingPrice) { %>
-              <span class="service-price">Rs. <%= s.startingPrice %> se shuru</span>
+              <span class="service-price">Starting at Rs. <%= s.startingPrice %></span>
             <% } else { %>
               <span class="muted" style="font-size:13px;font-weight:600">Call for rate</span>
             <% } %>
-            <div style="display:flex;gap:6px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
               <% if (_waBase) { %>
-                <a class="btn btn-green btn-sm" href="<%= _waBase %>?text=<%= encodeURIComponent('Hi, mujhe ' + s.name + ' service ke baare mein jaankari chahiye.') %>" target="_blank" rel="noopener">WhatsApp</a>
+                <a class="btn btn-green btn-sm" href="<%= _waBase %>?text=<%= encodeURIComponent('Hi, I would like to know more about the ' + s.name + ' service.') %>" target="_blank" rel="noopener">WhatsApp</a>
               <% } %>
               <% if (settings.phone) { %>
                 <a class="btn btn-sm" href="tel:<%= settings.phone %>">Call</a>
@@ -52,8 +52,8 @@
 
     <div class="empty-state" id="serviceEmpty" style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <h3>Koi service nahi mili</h3>
-      <p>Kuch aur keyword try karein ya humein directly call karein.</p>
+      <h3>No services found</h3>
+      <p>Try a different keyword or call us directly.</p>
       <a class="btn btn-blue btn-sm" href="/contact">Contact Us</a>
     </div>
   </section>

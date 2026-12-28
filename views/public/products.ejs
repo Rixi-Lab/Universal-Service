@@ -8,7 +8,7 @@
   <div class="container">
     <div class="breadcrumb"><a href="/">Home</a> <span>/</span> <span>Products</span></div>
     <h1>Shop Products</h1>
-    <p>Original mobile &amp; computer accessories — shop par visit karke ya WhatsApp karke availability check karein.</p>
+    <p>Original mobile &amp; computer accessories — visit our shop or message us on WhatsApp to check availability.</p>
   </div>
 </section>
 
@@ -18,10 +18,10 @@
       <form method="get" action="/products" class="filter-bar">
         <div class="search-field">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="productSearch" name="search" type="search" placeholder="Product search karein (charger, cable, mouse)..." value="<%= query.search || '' %>" aria-label="Search products">
+          <input id="productSearch" name="search" type="search" placeholder="Search products (charger, cable, mouse)..." value="<%= query.search || '' %>" aria-label="Search products">
         </div>
         <select id="productCategory" name="category" class="filter-select" aria-label="Filter by category">
-          <option value="">Sab Category</option>
+          <option value="">All Categories</option>
           <% categories.forEach(c => { %>
             <option value="<%= c._id %>" <%= _selCat === String(c._id) ? 'selected' : '' %>><%= c.name %></option>
           <% }) %>
@@ -39,7 +39,7 @@
       <% } %>
     </div>
 
-    <div class="results-count" id="productCount"><%= products.length %> product<%= products.length === 1 ? '' : 's' %> mil rahe hain</div>
+    <div class="results-count" id="productCount"><%= products.length %> product<%= products.length === 1 ? '' : 's' %> found</div>
 
     <% if (products.length) { %>
       <div class="grid-products">
@@ -73,9 +73,9 @@
                 <% if (p.mrp > p.sellingPrice) { %><span class="product-mrp">Rs. <%= p.mrp %></span><% } %>
               </div>
               <div class="product-foot">
-                <span class="product-note">Shop par available</span>
+                <span class="product-note">Available at shop</span>
                 <% if (_waBase) { %>
-                  <a class="btn btn-green btn-sm" href="<%= _waBase %>?text=<%= encodeURIComponent('Hi, mujhe ' + p.name + ' (Rs. ' + p.sellingPrice + ') chahiye. Kya available hai?') %>" target="_blank" rel="noopener">Enquire</a>
+                  <a class="btn btn-green btn-sm" href="<%= _waBase %>?text=<%= encodeURIComponent('Hi, I am interested in ' + p.name + ' (Rs. ' + p.sellingPrice + '). Is it available?') %>" target="_blank" rel="noopener">Enquire</a>
                 <% } else if (settings.phone) { %>
                   <a class="btn btn-blue btn-sm" href="tel:<%= settings.phone %>">Call</a>
                 <% } %>
@@ -88,13 +88,13 @@
 
     <div class="empty-state" id="productEmpty" style="display:<%= products.length ? 'none' : 'block' %>">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
-      <h3>Koi product nahi mila</h3>
-      <p>Filter clear karke dekhein ya shop par call/WhatsApp karke poochein.</p>
+      <h3>No products found</h3>
+      <p>Try clearing the filters or call/WhatsApp our shop to ask.</p>
       <a class="btn btn-blue btn-sm" href="/products">Show All Products</a>
     </div>
 
     <p class="muted" style="text-align:center;margin-top:26px;font-size:14px">
-      Products shop par milenge. Bulk ya special order ke liye call / WhatsApp karein.
+      Products are available at our shop. Call or WhatsApp us for bulk or special orders.
     </p>
   </section>
 </div>

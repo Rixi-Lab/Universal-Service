@@ -1,15 +1,15 @@
 <%- include('../partials/admin-header') %>
-<% if (!enquiries.length) { %><p class="muted">Abhi koi enquiry nahi aayi.</p><% } %>
+<% if (!enquiries.length) { %><p class="muted">No enquiries received yet.</p><% } %>
 <div class="grid"><% enquiries.forEach(e => { %><div class="card">
-<p><strong><%= e.name %></strong> <% if (!e.isRead) { %><span class="badge badge-low">Nayi</span><% } %><br>
+<p><strong><%= e.name %></strong> <% if (!e.isRead) { %><span class="badge badge-low">New</span><% } %><br>
 <a href="tel:<%= e.phone %>"><%= e.phone %></a> | <%= dateFmt(e.createdAt) %></p>
 <p><%= e.message %></p>
 <p><a class="btn btn-sm" href="tel:<%= e.phone %>">Call</a>
 <a class="btn btn-sm btn-green" target="_blank" rel="noopener" href="https://wa.me/91<%= e.phone.replace(/\D/g,'').slice(-10) %>">WhatsApp</a></p>
 <form method="post" action="/admin/enquiries/<%= e._id %>/read" class="inline-form">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<button class="btn btn-sm btn-grey"><%= e.isRead ? 'Unread karein' : 'Read mark karein' %></button></form>
-<% if (role==='admin') { %><form method="post" action="/admin/enquiries/<%= e._id %>/delete" class="inline-form" onsubmit="return confirm('Delete karein?')">
+<button class="btn btn-sm btn-grey"><%= e.isRead ? 'Mark Unread' : 'Mark Read' %></button></form>
+<% if (role==='admin') { %><form method="post" action="/admin/enquiries/<%= e._id %>/delete" class="inline-form" onsubmit="return confirm('Delete this enquiry?')">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 <button class="btn btn-sm btn-red">Delete</button></form><% } %>
 </div><% }) %></div>

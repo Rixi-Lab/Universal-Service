@@ -4,7 +4,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function render() {
     if (!items.length) {
-      body.innerHTML = '<tr><td colspan="5" class="muted">Abhi koi item nahi. Upar se product/service add karein.</td></tr>';
+      body.innerHTML = '<tr><td colspan="5" class="muted">No items added yet. Add a product or service above.</td></tr>';
     } else {
       body.innerHTML = items.map(function (it, i) {
         return '<tr><td><strong>' + esc(it.name) + '</strong>' +
@@ -12,7 +12,7 @@
           '<td><input type="number" step="any" min="0" value="' + it.qty + '" onchange="updateItem(' + i + ',\'qty\',this.value)" style="width:80px"></td>' +
           '<td><input type="number" step="0.01" min="0" value="' + it.rate + '" onchange="updateItem(' + i + ',\'rate\',this.value)" style="width:100px"></td>' +
           '<td><strong>Rs. ' + (it.qty * it.rate).toFixed(2) + '</strong></td>' +
-          '<td><button type="button" class="btn btn-sm btn-red" onclick="removeItem(' + i + ')">Hatayein</button></td></tr>';
+          '<td><button type="button" class="btn btn-sm btn-red" onclick="removeItem(' + i + ')">Remove</button></td></tr>';
       }).join('');
     }
     var subtotal = items.reduce(function (s, i) { return s + i.qty * i.rate; }, 0);
@@ -75,7 +75,7 @@
   };
   window.addCustom = function () {
     var name = document.getElementById('customName').value.trim();
-    if (!name) { alert('Custom item ka naam likhein'); return; }
+    if (!name) { alert('Please enter a custom item name'); return; }
     addItem({ type: 'custom', name: name, qty: parseFloat(document.getElementById('customQty').value) || 1,
       rate: parseFloat(document.getElementById('customRate').value) || 0 });
     document.getElementById('customName').value = ''; document.getElementById('customRate').value = '';
@@ -93,15 +93,15 @@
           var c = data.customers[0];
           if (!document.getElementById('customerName').value) document.getElementById('customerName').value = c.name;
           document.getElementById('customerHint').textContent =
-            'Purana customer: ' + c.name + (c.pendingBalance > 0 ? ' | Udhaar pending: Rs. ' + c.pendingBalance : ' | Koi udhaar nahi');
+            'Existing customer: ' + c.name + (c.pendingBalance > 0 ? ' | Balance due: Rs. ' + c.pendingBalance : ' | No balance due');
         }
       }).catch(function () {});
   });
   document.getElementById('billForm').addEventListener('submit', function (e) {
-    if (!items.length) { e.preventDefault(); alert('Pehle bill mein item add karein'); return; }
+    if (!items.length) { e.preventDefault(); alert('Please add at least one item to the bill first'); return; }
     render();
     document.getElementById('saveBtn').disabled = true;
-    document.getElementById('saveBtn').textContent = 'Bill ban raha hai...';
+    document.getElementById('saveBtn').textContent = 'Creating bill...';
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'F2') { e.preventDefault(); search.focus(); }

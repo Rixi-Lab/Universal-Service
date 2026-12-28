@@ -118,7 +118,7 @@
   <% if (sent) { %>
     <div class="alert alert-success">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-      <span>Dhanyavaad! Aapka message mil gaya. Hum jald sampark karenge.</span>
+      <span>Thank you! We received your message and will get in touch soon.</span>
     </div>
   <% } %>
 
@@ -128,7 +128,7 @@
       <div>
         <span class="sec-kicker">What We Offer</span>
         <h2 class="sec">Our Services</h2>
-        <p class="sec-desc">Aapke sabhi digital, online, printing aur mobile repairing kaam ek hi jagah par.</p>
+        <p class="sec-desc">All your digital, online, printing, and mobile repair services under one roof.</p>
       </div>
       <a class="btn btn-outline-dark btn-sm" href="/services">View All Services &rarr;</a>
     </div>
@@ -144,7 +144,7 @@
           <p class="desc"><%= s.description || 'Fast and trusted service at our centre.' %></p>
           <div class="service-foot">
             <% if (s.startingPrice) { %>
-              <span class="service-price">Rs. <%= s.startingPrice %> se shuru</span>
+              <span class="service-price">Starting at Rs. <%= s.startingPrice %></span>
             <% } else { %>
               <span class="muted" style="font-size:13px;font-weight:600">Ask for price</span>
             <% } %>
@@ -166,7 +166,7 @@
         <div>
           <span class="sec-kicker">Top Picks</span>
           <h2 class="sec">Featured Products</h2>
-          <p class="sec-desc">Shop par available genuine mobile &amp; computer accessories best price par.</p>
+          <p class="sec-desc">Genuine mobile &amp; computer accessories available in store at the best prices.</p>
         </div>
         <a class="btn btn-outline-dark btn-sm" href="/products">All Products &rarr;</a>
       </div>
@@ -198,7 +198,7 @@
               <div class="product-foot">
                 <span class="product-note">Available at shop</span>
                 <% if (_waBase) { %>
-                  <a class="btn btn-green btn-sm" href="<%= _waBase %>?text=<%= encodeURIComponent('Hi, mujhe ' + p.name + ' (Rs. ' + p.sellingPrice + ') ke baare mein jaankari chahiye.') %>" target="_blank" rel="noopener">Enquire</a>
+                  <a class="btn btn-green btn-sm" href="<%= _waBase %>?text=<%= encodeURIComponent('Hi, I would like to know more about ' + p.name + ' (Rs. ' + p.sellingPrice + ').') %>" target="_blank" rel="noopener">Enquire</a>
                 <% } else if (settings.phone) { %>
                   <a class="btn btn-blue btn-sm" href="tel:<%= settings.phone %>">Call</a>
                 <% } %>
@@ -256,7 +256,7 @@
           <% (settings.openingHours || []).forEach(h => { %>
             <div class="timing-row <%= h.isClosed ? 'is-closed' : '' %>" data-day="<%= h.day %>">
               <span class="t-day"><%= h.day %></span>
-              <span class="t-val"><%= h.isClosed ? 'Closed' : h.open + ' - ' + h.close %></span>
+              <span class="t-val"><%= h.isClosed ? 'Closed' : timeFmt(h.open) + ' - ' + timeFmt(h.close) %></span>
             </div>
           <% }) %>
         </div>
@@ -312,8 +312,8 @@
     <div class="contact-shell reveal">
       <div class="contact-info">
         <div>
-          <h3>Humse Sampark Karein</h3>
-          <p class="c-lead">Kisi bhi service, online form, repairing ya product ki jaankari ke liye call/WhatsApp ya message bhejein.</p>
+          <h3>Get in Touch</h3>
+          <p class="c-lead">Call, WhatsApp, or send us a message for any service, online form, repair, or product enquiry.</p>
         </div>
         <div class="info-list">
           <div class="info-item">
@@ -340,17 +340,17 @@
       </div>
 
       <div class="contact-form">
-        <h3>Message bhejein</h3>
-        <p class="c-sub">Apna naam, number aur sawaal likhein — hum jald jawab denge.</p>
+        <h3>Send a Message</h3>
+        <p class="c-sub">Enter your name, phone number, and message — we will respond shortly.</p>
         <form method="post" action="/enquiry">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
-          <label for="hName">Aapka Naam</label>
-          <input id="hName" name="name" placeholder="Jaise: Ramesh Kumar" required maxlength="100">
+          <label for="hName">Your Name</label>
+          <input id="hName" name="name" placeholder="e.g., Ramesh Kumar" required maxlength="100">
           <label for="hPhone">Mobile Number</label>
           <input id="hPhone" name="phone" placeholder="10-digit mobile number" required maxlength="20" inputmode="tel">
           <label for="hMsg">Message</label>
-          <textarea id="hMsg" name="message" placeholder="Aapko kis service ya product ke baare mein jaankari chahiye?" required maxlength="1000" rows="3"></textarea>
+          <textarea id="hMsg" name="message" placeholder="Which service or product would you like to enquire about?" required maxlength="1000" rows="3"></textarea>
           <p style="margin:16px 0 0"><button class="btn btn-big" type="submit" style="width:100%">Send Enquiry &rarr;</button></p>
         </form>
       </div>

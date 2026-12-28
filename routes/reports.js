@@ -1,7 +1,7 @@
 const express = require('express');
 const { Bill, Product, Customer, Payment } = require('../models');
 const { requireAuth, requireAdmin } = require('../middleware');
-const { getSettings, money, dateRange, sendCsv } = require('../utils');
+const { getSettings, money, dateRange, sendCsv, istDateStr, IST_TZ } = require('../utils');
 const router = express.Router();
 router.use(requireAuth, requireAdmin);
 router.use(async (req, res, next) => {
@@ -21,7 +21,7 @@ async function buildReport(from, to) {
   payments.forEach(p => { byMode[p.mode] = money((byMode[p.mode] || 0) + p.amount); });
   const daily = {};
   bills.forEach(b => {
-    const d = b.createdAt.toISOString().slice(0, 10);
+    const d = istDateStr(b.createdAt);
     daily[d] = daily[d] || { date: d, bills: 0, total: 0 };
     daily[d].bills++; daily[d].total = money(daily[d].total + b.grandTotal);
   });
@@ -48,10 +48,10 @@ async function buildReport(from, to) {
   const lowStock = products.filter(p => p.stockQty <= p.lowStockAlert);
   const creditCustomers = await Customer.find({ pendingBalance: { $gt: 0 } }).sort({ pendingBalance: -1 });
   const creditTotal = money(creditCustomers.reduce((s, c) => s + c.pendingBalance, 0));
-  // Monthly (last 6 months)
+  // Monthly (last 6 months, IST)
   const monthly = await Bill.aggregate([
     { $match: { status: { $ne: 'cancelled' } } },
-    { $group: { _id: { y: { $year: '$createdAt' }, m: { $month: '$createdAt' } }, total: { $sum: '$grandTotal' }, count: { $sum: 1 } } },
+    { $group: { _id: { y: { $year: { date: '$createdAt', timezone: IST_TZ } }, m: { $month: { date: '$createdAt', timezone: IST_TZ } } }, total: { $sum: '$grandTotal' }, count: { $sum: 1 } } },
     { $sort: { '_id.y': -1, '_id.m': -1 } }, { $limit: 6 }]);
   return { bills, totalSales, totalReceived, totalPending, byMode,
     daily: Object.values(daily), topProducts, byCategory, productProfit,
@@ -63,14 +63,14 @@ router.get('/reports', async (req, res, next) => {
   try {
     const { from, to } = dateRange(req);
     const report = await buildReport(from, to);
-    res.render('admin/reports', { title: 'Reports', report, from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) });
+    res.render('admin/reports', { title: 'Reports', report, from: istDateStr(from), to: istDateStr(to) });
   } catch (e) { next(e); }
 });
 router.get('/reports/export.csv', async (req, res, next) => {
   try {
     const { from, to } = dateRange(req);
     const r = await buildReport(from, to);
-    const rows = [['Universal Service - Sales Report'], ['From', from.toISOString().slice(0,10)], ['To', to.toISOString().slice(0,10)],
+    const rows = [['Universal Service - Sales Report'], ['From', istDateStr(from)], ['To', istDateStr(to)],
       ['Total Sales', r.totalSales], ['Total Received', r.totalReceived], ['Pending', r.totalPending],
       ['Product Profit Estimate', r.productProfit], ['Service Income', r.serviceIncome], [],
       ['Date','Bills','Sales'], ...r.daily.map(d => [d.date, d.bills, d.total]), [],

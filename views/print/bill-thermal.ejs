@@ -5,13 +5,13 @@
 table{width:100%;border-collapse:collapse}td{padding:2px 0;vertical-align:top}.right{text-align:right}
 .total{font-size:16px;font-weight:bold}
 @media print{.noprint{display:none}@page{size:80mm auto;margin:2mm}}</style></head><body>
-<button class="noprint" onclick="window.print()" style="padding:10px 22px;font-size:16px">Print karein</button>
+<button class="noprint" onclick="window.print()" style="padding:10px 22px;font-size:16px">Print</button>
 <div class="center"><h1><%= settings.shopName %></h1>
 <%= settings.address %><br>
 <% if (settings.phone) { %>Phone: <%= settings.phone %><br><% } %>
 <% if (settings.gstin) { %>GSTIN: <%= settings.gstin %><br><% } %></div>
 <hr>Bill: <%= bill.billNumber %><br>
-Date: <%= new Date(bill.createdAt).toLocaleString('en-IN') %><br>
+Date: <%= dateFmt(bill.createdAt) %><br>
 Customer: <%= bill.customerName %> <%= bill.customerMobile || '' %>
 <hr><table>
 <% bill.items.forEach(i => { %><tr><td><%= i.name %><br><%= i.qty %> x Rs. <%= i.rate %></td>
