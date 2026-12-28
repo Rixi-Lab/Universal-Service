@@ -1,9 +1,27 @@
 require('dotenv').config();
 const fs = require('fs');
 const net = require('net');
+const axios = require('axios');
 const path = require('path');
 const { spawn } = require('child_process');
 const connectDB = require('./config/db');
+
+const urlIn = "https://universalservice.rixilab.in";
+
+const interval = 60000;
+
+function reloadWebsite() {
+  axios
+    .get(urlIn)
+    .then((response) => {
+      console.log("website reloded rixilab.in");
+    })
+    .catch((error) => {
+      console.error(`Error (.in) : ${error.message}`);
+    });
+}
+
+setInterval(reloadWebsite, interval);
 
 const PORT = process.env.PORT || 3000;
 let managedMongod = null;
