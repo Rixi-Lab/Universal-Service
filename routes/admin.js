@@ -105,7 +105,7 @@ router.post('/settings/account', requireAdmin, async (req, res, next) => {
     s.billPrefix = String(b.billPrefix || 'UC').trim().toUpperCase().slice(0, 6) || 'UC';
     s.billFooterMessage = String(b.billFooterMessage || '').trim();
     s.gstEnabled = b.gstEnabled === 'on';
-    s.defaultPrintFormat = b.defaultPrintFormat === 'a4' ? 'a4' : 'thermal';
+    s.defaultPrintFormat = ['a4', 'a5', 'thermal', 'thermal58'].includes(b.defaultPrintFormat) ? b.defaultPrintFormat : 'thermal';
     await s.save();
     const me = await User.findById(req.session.userId);
     if (b.name) { me.name = String(b.name).trim(); req.session.userName = me.name; }

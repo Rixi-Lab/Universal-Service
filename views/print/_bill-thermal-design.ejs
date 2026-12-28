@@ -1,0 +1,283 @@
+<%
+  const _roll = (typeof rollWidth !== 'undefined' && Number(rollWidth) === 58) ? 58 : 80;
+  const _is58 = _roll === 58;
+  const _printWidth = _is58 ? '48mm' : '72mm';
+  const _fmtLabel = _is58 ? 'Thermal 58mm' : 'Thermal 80mm';
+  const _fmtMoney = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: Number(n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const _payLabel = { cash: 'Cash', upi: 'UPI', card: 'Card', credit: 'Credit', partial: 'Partial' }[bill.paymentMode] || String(bill.paymentMode || '').toUpperCase();
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receipt <%= bill.billNumber %> (<%= _fmtLabel %>)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 8px 28px;
+      background: #e9eef5;
+      color: #000;
+      font-family: 'Courier New', Courier, monospace;
+      -webkit-font-smoothing: none;
+    }
+
+    /* Screen toolbar */
+    .toolbar {
+      max-width: 520px;
+      margin: 0 auto 14px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #092147;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .tb-btn:hover { background: #f8fafc; }
+    .tb-btn.primary { background: #f97316; border-color: #ea580c; color: #fff; }
+    .tb-btn.active { background: #092147; border-color: #092147; color: #fff; }
+
+    /* Classic Monochrome Thermal Receipt */
+    .receipt {
+      width: <%= _printWidth %>;
+      margin: 0 auto;
+      padding: <%= _is58 ? '3mm 2mm' : '4mm 3mm' %>;
+      background: #fff;
+      color: #000;
+      font-size: <%= _is58 ? '10.5px' : '12px' %>;
+      line-height: 1.38;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+    .center { text-align: center; }
+    .right { text-align: right; white-space: nowrap; }
+    .bold { font-weight: bold; }
+
+    .logo {
+      display: block;
+      width: <%= _is58 ? '36px' : '46px' %>;
+      height: <%= _is58 ? '36px' : '46px' %>;
+      object-fit: cover;
+      border-radius: 6px;
+      margin: 0 auto 5px;
+      filter: grayscale(100%) contrast(135%);
+    }
+    h1 {
+      margin: 0 0 2px;
+      font-size: <%= _is58 ? '14px' : '16.5px' %>;
+      font-weight: bold;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .shop-meta {
+      font-size: <%= _is58 ? '9.5px' : '10.5px' %>;
+      line-height: 1.35;
+    }
+    .rule {
+      border: 0;
+      border-top: 1px dashed #000;
+      margin: <%= _is58 ? '5px 0' : '6px 0' %>;
+    }
+    .rule-double {
+      border: 0;
+      border-top: 2px dashed #000;
+      margin: <%= _is58 ? '5px 0' : '6px 0' %>;
+    }
+    .doc-title {
+      font-size: <%= _is58 ? '11px' : '12.5px' %>;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 2px 0;
+    }
+    .cancelled-box {
+      border: 1.5px solid #000;
+      padding: 3px 4px;
+      margin: 5px 0;
+      font-weight: bold;
+      text-align: center;
+      font-size: <%= _is58 ? '9.5px' : '11px' %>;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    td, th {
+      padding: <%= _is58 ? '1.8px 0' : '2.5px 0' %>;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      font-size: <%= _is58 ? '9.5px' : '11px' %>;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 3px;
+    }
+    .item-name { font-weight: bold; }
+    .item-sub {
+      display: block;
+      font-size: <%= _is58 ? '9.2px' : '10.5px' %>;
+    }
+    .totals td { padding: <%= _is58 ? '1.5px 0' : '2px 0' %>; }
+    .total-row td {
+      font-size: <%= _is58 ? '13px' : '15px' %>;
+      font-weight: bold;
+      border-top: 1.5px dashed #000;
+      border-bottom: 1.5px dashed #000;
+      padding: 4px 0;
+    }
+    .footer-msg {
+      margin-top: 4px;
+      font-size: <%= _is58 ? '9.5px' : '10.5px' %>;
+      line-height: 1.38;
+    }
+    .tiny {
+      font-size: <%= _is58 ? '8.5px' : '9.5px' %>;
+    }
+
+    @media print {
+      @page {
+        size: <%= _roll %>mm auto;
+        margin: 0;
+      }
+      body {
+        padding: 0;
+        background: #fff;
+      }
+      .noprint { display: none !important; }
+      .receipt {
+        width: <%= _printWidth %>;
+        margin: 0 auto;
+        padding: 2mm 1.5mm;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar noprint">
+    <button type="button" class="tb-btn primary" onclick="window.print()">Print <%= _fmtLabel %></button>
+    <a class="tb-btn" href="/admin/bills/<%= bill._id %>/print?format=a5">A5</a>
+    <a class="tb-btn" href="/admin/bills/<%= bill._id %>/print?format=a4">A4</a>
+    <a class="tb-btn <%= !_is58 ? 'active' : '' %>" href="/admin/bills/<%= bill._id %>/print?format=thermal">80mm</a>
+    <a class="tb-btn <%= _is58 ? 'active' : '' %>" href="/admin/bills/<%= bill._id %>/print?format=thermal58">58mm</a>
+    <a class="tb-btn" href="/admin/bills/<%= bill._id %>">&larr; Back</a>
+  </div>
+
+  <div class="receipt">
+    <div class="center">
+      <% if (settings.logo) { %>
+        <img class="logo" src="<%= settings.logo %>" alt="<%= settings.shopName %>">
+      <% } %>
+      <h1><%= settings.shopName %></h1>
+      <div class="shop-meta">
+        <%= settings.address %><br>
+        <% if (settings.phone) { %>Ph: <%= settings.phone %><br><% } %>
+        <% if (settings.gstin) { %>GSTIN: <%= settings.gstin %><br><% } %>
+      </div>
+    </div>
+
+    <hr class="rule-double">
+    <div class="center doc-title"><%= (bill.gstAmount > 0 || (settings.gstEnabled && settings.gstin)) ? 'TAX INVOICE' : 'CASH MEMO / BILL' %></div>
+    <hr class="rule">
+
+    <div>
+      <div><span class="bold">Bill No:</span> <%= bill.billNumber %></div>
+      <div><span class="bold">Date:</span> <%= dateFmt(bill.createdAt) %></div>
+      <div><span class="bold">Customer:</span> <%= bill.customerName %><%= bill.customerMobile ? ' (' + bill.customerMobile + ')' : '' %></div>
+      <div><span class="bold">Mode:</span> <%= _payLabel %> | <span class="bold">Status:</span> <%= String(bill.status || '').toUpperCase() %></div>
+    </div>
+
+    <% if (bill.status === 'cancelled') { %>
+      <div class="cancelled-box">
+        *** CANCELLED ***<%= bill.cancelReason ? ' - ' + bill.cancelReason : '' %>
+      </div>
+    <% } %>
+
+    <hr class="rule">
+
+    <table>
+      <thead>
+        <tr>
+          <th>ITEM</th>
+          <th class="right">AMOUNT</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% bill.items.forEach((i, idx) => { %>
+          <tr>
+            <td>
+              <span class="item-name"><%= idx + 1 %>. <%= i.name %></span>
+              <span class="item-sub"><%= i.qty %> x <%= _fmtMoney(i.rate) %></span>
+            </td>
+            <td class="right bold"><%= _fmtMoney(i.amount) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <hr class="rule">
+
+    <table class="totals">
+      <tr>
+        <td>Subtotal</td>
+        <td class="right"><%= _fmtMoney(bill.subtotal) %></td>
+      </tr>
+      <% if (bill.discountAmount > 0) { %>
+        <tr>
+          <td>Discount</td>
+          <td class="right">- <%= _fmtMoney(bill.discountAmount) %></td>
+        </tr>
+      <% } %>
+      <% if (bill.gstAmount > 0) { %>
+        <tr>
+          <td>CGST</td>
+          <td class="right"><%= _fmtMoney(bill.cgst) %></td>
+        </tr>
+        <tr>
+          <td>SGST</td>
+          <td class="right"><%= _fmtMoney(bill.sgst) %></td>
+        </tr>
+      <% } %>
+      <% if (bill.roundOff) { %>
+        <tr>
+          <td>Round Off</td>
+          <td class="right"><%= bill.roundOff > 0 ? '+' : '' %><%= bill.roundOff %></td>
+        </tr>
+      <% } %>
+      <tr class="total-row">
+        <td>TOTAL</td>
+        <td class="right"><%= _fmtMoney(bill.grandTotal) %></td>
+      </tr>
+      <tr>
+        <td>Paid (<%= _payLabel %>)</td>
+        <td class="right"><%= _fmtMoney(bill.amountReceived) %></td>
+      </tr>
+      <tr>
+        <td class="bold">Balance Due</td>
+        <td class="right bold"><%= _fmtMoney(bill.balanceDue) %></td>
+      </tr>
+    </table>
+
+    <hr class="rule-double">
+
+    <div class="center footer-msg">
+      <div class="bold"><%= settings.billFooterMessage || 'Thank you! Visit again.' %></div>
+      <div class="tiny">Computer-generated bill (IST)</div>
+      <div class="tiny">Powered by Rixi Lab Technologies</div>
+    </div>
+  </div>
+</body>
+</html>

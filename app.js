@@ -6,7 +6,7 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const { csrf } = require('./middleware');
 const { getMongoUri } = require('./config/db');
-const { formatTime12, formatDateTimeIST } = require('./utils');
+const { formatTime12, formatDateTimeIST, amountInWords } = require('./utils');
 
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 16) {
   console.error('ERROR: SESSION_SECRET missing/short in .env. App will not start. Set a long random secret.');
@@ -37,6 +37,7 @@ app.use(csrf);
 app.locals.moneyFmt = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 app.locals.dateFmt = formatDateTimeIST;
 app.locals.timeFmt = formatTime12;
+app.locals.amountInWords = amountInWords;
 
 app.use('/', require('./routes/public'));
 app.use('/admin', require('./routes/admin'));

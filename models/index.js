@@ -35,7 +35,7 @@ const siteSettingsSchema = new Schema({
   billPrefix: { type: String, default: 'UC' },
   billFooterMessage: { type: String, default: 'Thank you! Visit again.' },
   gstEnabled: { type: Boolean, default: false },
-  defaultPrintFormat: { type: String, enum: ['a4', 'thermal'], default: 'thermal' }
+  defaultPrintFormat: { type: String, enum: ['a4', 'a5', 'thermal', 'thermal58'], default: 'thermal' }
 }, { timestamps: true });
 
 const serviceSchema = new Schema({

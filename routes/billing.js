@@ -217,7 +217,10 @@ router.get('/bills/:id/print', async (req, res, next) => {
   try {
     const bill = await Bill.findById(req.params.id);
     if (!bill) return res.status(404).send('Bill not found');
-    const format = req.query.format === 'a4' ? 'a4' : (req.query.format === 'thermal' ? 'thermal' : res.locals.settings.defaultPrintFormat);
+    const allowed = ['a4', 'a5', 'thermal', 'thermal58'];
+    const reqFmt = String(req.query.format || '').toLowerCase();
+    const defFmt = allowed.includes(res.locals.settings.defaultPrintFormat) ? res.locals.settings.defaultPrintFormat : 'thermal';
+    const format = allowed.includes(reqFmt) ? reqFmt : defFmt;
     res.render('print/bill-' + format, { bill, settings: res.locals.settings });
   } catch (e) { next(e); }
 });

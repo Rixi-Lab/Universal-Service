@@ -100,11 +100,11 @@
   <div class="table-wrap" style="box-shadow:none">
     <table>
       <thead>
-        <tr><th>Bill No</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr>
+        <tr><th>Bill No</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th>Action</th></tr>
       </thead>
       <tbody>
         <% if (!recentBills.length) { %>
-          <tr><td colspan="5" class="muted" style="text-align:center;padding:24px">No bills created yet.</td></tr>
+          <tr><td colspan="6" class="muted" style="text-align:center;padding:24px">No bills created yet.</td></tr>
         <% } %>
         <% recentBills.forEach(b => { %>
           <tr>
@@ -112,7 +112,8 @@
             <td><%= b.customerName %></td>
             <td><strong><%= moneyFmt(b.grandTotal) %></strong></td>
             <td><span class="badge <%= b.status === 'paid' ? 'badge-stock' : (b.status === 'cancelled' ? 'badge-out' : 'badge-low') %>"><%= b.status %></span></td>
-            <td class="muted"><%= dateFmt(b.createdAt) %></td>
+            <td class="muted" style="white-space:nowrap"><%= dateFmt(b.createdAt) %></td>
+            <td style="white-space:nowrap"><a class="btn btn-sm" target="_blank" rel="noopener" href="/admin/bills/<%= b._id %>/print?format=a5">Print A5</a></td>
           </tr>
         <% }) %>
       </tbody>

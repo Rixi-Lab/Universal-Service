@@ -9,8 +9,10 @@
 <hr><div class="row"><div><label>GSTIN (if applicable)</label><input name="gstin" value="<%= settings.gstin || '' %>"></div>
 <div><label>Bill Prefix</label><input name="billPrefix" value="<%= settings.billPrefix %>"></div>
 <div><label>Default Print</label><select name="defaultPrintFormat">
+<option value="a5" <%= settings.defaultPrintFormat==='a5'?'selected':'' %>>A5 Invoice</option>
+<option value="a4" <%= settings.defaultPrintFormat==='a4'?'selected':'' %>>A4 Invoice</option>
 <option value="thermal" <%= settings.defaultPrintFormat==='thermal'?'selected':'' %>>Thermal 80mm</option>
-<option value="a4" <%= settings.defaultPrintFormat==='a4'?'selected':'' %>>A4</option></select></div></div>
+<option value="thermal58" <%= settings.defaultPrintFormat==='thermal58'?'selected':'' %>>Thermal 58mm</option></select></div></div>
 <label>Bill Footer Message</label><input name="billFooterMessage" value="<%= settings.billFooterMessage %>">
 <div class="check"><input type="checkbox" name="gstEnabled" <%= settings.gstEnabled ? 'checked' : '' %>><span>Apply GST on bills</span></div>
 <p><button class="btn btn-big">Save Settings</button></p></form></div>

@@ -1,0 +1,735 @@
+<%
+  const _fmt = (typeof paperFormat !== 'undefined' && ['a4', 'a5', 'thermal', 'thermal58'].includes(paperFormat))
+    ? paperFormat : 'a5';
+  const _isThermal = _fmt === 'thermal' || _fmt === 'thermal58';
+  const _is58 = _fmt === 'thermal58';
+  const _initials = (settings.shopName || 'US').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'US';
+  const _fmtMoney = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: Number(n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const _statusClass = 'status-' + (bill.status || 'paid');
+  const _hasGst = bill.gstAmount > 0 || (settings.gstEnabled && settings.gstin);
+  const _payLabel = { cash: 'Cash', upi: 'UPI', card: 'Card', credit: 'Credit', partial: 'Partial Payment' }[bill.paymentMode] || String(bill.paymentMode || '').toUpperCase();
+  const _fmtLabel = { a5: 'A5', a4: 'A4', thermal: 'Thermal 80mm', thermal58: 'Thermal 58mm' }[_fmt];
+  const _pageRule = {
+    a5: 'size: A5 portrait; margin: 0;',
+    a4: 'size: A4 portrait; margin: 0;',
+    thermal: 'size: 80mm auto; margin: 0;',
+    thermal58: 'size: 58mm auto; margin: 0;'
+  }[_fmt];
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice <%= bill.billNumber %> (<%= _fmtLabel %>) - <%= settings.shopName %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #092147;
+      --navy-2: #123f82;
+      --orange: #f97316;
+      --orange-dark: #ea580c;
+      --border: #d9e2ec;
+      --soft: #f4f7fc;
+      --text: #172033;
+      --muted: #64748b;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #92400e;
+      --amber-bg: #fef3c7;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+      color: var(--text);
+      background: #e9eef5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Screen toolbar */
+    .toolbar {
+      margin: 14px auto 12px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 210mm;
+    }
+    .toolbar.narrow { max-width: 520px; justify-content: center; }
+    .tb-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .tb-btn:hover { background: #f8fafc; }
+    .tb-btn.primary {
+      background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      border-color: var(--orange-dark);
+      color: #fff;
+    }
+    .tb-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    /* Unified Sheet Base */
+    .sheet {
+      margin: 0 auto 24px;
+      background: #fff;
+      box-shadow: 0 12px 34px rgba(9, 33, 71, 0.14);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .accent-bar {
+      height: 6px;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--navy-2) 60%, var(--orange) 100%);
+    }
+    .sheet-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .inv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1.5px solid var(--navy);
+    }
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .brand-logo {
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+      display: block;
+    }
+    .brand-initials {
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 2px solid var(--orange);
+    }
+    .brand-info h1 {
+      margin: 0;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .brand-info .tagline {
+      margin: 2px 0 4px;
+      font-weight: 700;
+      color: var(--orange-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .brand-info .contact-line {
+      color: var(--muted);
+      line-height: 1.42;
+    }
+    .brand-info .contact-line strong { color: var(--text); }
+
+    .inv-title-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .inv-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 4px;
+      margin-bottom: 5px;
+      border: 1px solid var(--navy);
+    }
+    .inv-meta {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .inv-meta strong { color: var(--navy); font-weight: 700; }
+    .status-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .status-paid { background: var(--green-bg); color: var(--green); border-color: #bbf7d0; }
+    .status-partial { background: var(--amber-bg); color: var(--amber); border-color: #fde68a; }
+    .status-credit { background: var(--amber-bg); color: var(--amber); border-color: #fde68a; }
+    .status-cancelled { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
+
+    .cancel-banner {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #fecaca;
+      font-weight: 700;
+    }
+
+    /* Customer & Payment Cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+    }
+    .info-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .info-box .lbl {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--orange-dark);
+      margin-bottom: 2px;
+    }
+    .info-box .val {
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+    .info-box .sub {
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Items Table */
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+    }
+    .items-table thead th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      border-bottom: 1.5px solid var(--navy);
+    }
+    .items-table tbody td {
+      border-bottom: 1px solid #e6edf5;
+      vertical-align: top;
+    }
+    .items-table tbody tr:nth-child(even) { background: #f9fbfe; }
+    .items-table tbody tr:last-child td { border-bottom: 0; }
+    .items-table .num { text-align: right; white-space: nowrap; }
+    .items-table .idx { text-align: center; color: var(--muted); font-weight: 600; }
+    .item-type {
+      display: block;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 1px;
+    }
+    .item-rate-sub {
+      display: block;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Bottom Summary */
+    .summary-grid {
+      display: grid;
+      align-items: start;
+    }
+    .words-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--orange);
+      background: #fffaf5;
+      border-radius: 5px;
+    }
+    .words-box .lbl {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--orange-dark);
+      margin-bottom: 2px;
+    }
+    .words-box p {
+      margin: 0;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+    .terms { color: var(--muted); line-height: 1.45; }
+    .terms strong { color: var(--text); display: block; margin-bottom: 1px; }
+
+    .totals-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .totals-table td { border-bottom: 1px solid #eef2f7; }
+    .totals-table td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+    .totals-table tr.grand td {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      border-top: 1.5px solid var(--navy);
+      border-bottom: 1.5px solid var(--navy);
+    }
+    .totals-table tr.due-positive td {
+      background: var(--red-bg);
+      color: var(--red);
+      font-weight: 800;
+      border-bottom: 0;
+    }
+    .totals-table tr.due-clear td {
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 700;
+      border-bottom: 0;
+    }
+
+    /* Footer & Signature */
+    .inv-foot-spacer { flex: 1; min-height: 10px; }
+    .sign-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .foot-note { color: var(--muted); line-height: 1.4; }
+    .foot-note strong { color: var(--navy); display: block; margin-bottom: 2px; }
+    .sig-box { text-align: center; }
+    .sig-line { border-bottom: 1px solid #94a3b8; margin-bottom: 4px; }
+    .sig-box span { font-weight: 700; color: var(--navy); display: block; }
+    .sig-box small { color: var(--muted); }
+    .bottom-strip {
+      background: var(--soft);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       FORMAT 1: A5 Portrait (148mm x 210mm)
+       ============================================================ */
+    .sheet.fmt-a5 { width: 148mm; min-height: 200mm; }
+    .fmt-a5 .sheet-body { padding: 7mm 8mm 6mm; }
+    .fmt-a5 .inv-head { padding-bottom: 10px; }
+    .fmt-a5 .brand-logo, .fmt-a5 .brand-initials { width: 52px; height: 52px; font-size: 18px; }
+    .fmt-a5 .brand-info h1 { font-size: 16.5px; }
+    .fmt-a5 .brand-info .tagline { font-size: 9px; }
+    .fmt-a5 .brand-info .contact-line { font-size: 9.2px; }
+    .fmt-a5 .inv-badge { font-size: 10px; padding: 4px 10px; }
+    .fmt-a5 .inv-meta { font-size: 9.5px; }
+    .fmt-a5 .status-pill { font-size: 8.5px; }
+    .fmt-a5 .cancel-banner { font-size: 9.5px; }
+    .fmt-a5 .info-grid { gap: 8px; margin-top: 10px; }
+    .fmt-a5 .info-box { padding: 7px 10px; }
+    .fmt-a5 .info-box .lbl { font-size: 8px; }
+    .fmt-a5 .info-box .val { font-size: 11px; }
+    .fmt-a5 .info-box .sub { font-size: 9.2px; }
+    .fmt-a5 .items-table { margin-top: 10px; }
+    .fmt-a5 .items-table thead th { font-size: 8.8px; padding: 6px 7px; }
+    .fmt-a5 .items-table tbody td { padding: 6.5px 7px; font-size: 10px; }
+    .fmt-a5 .items-table .idx { width: 24px; }
+    .fmt-a5 .item-type { font-size: 7.8px; }
+    .fmt-a5 .summary-grid { grid-template-columns: 1.05fr 1fr; gap: 12px; margin-top: 12px; }
+    .fmt-a5 .words-box { padding: 7px 9px; }
+    .fmt-a5 .words-box .lbl { font-size: 7.8px; }
+    .fmt-a5 .words-box p { font-size: 9.5px; }
+    .fmt-a5 .terms { margin-top: 8px; font-size: 8.5px; }
+    .fmt-a5 .totals-table td { padding: 4.5px 8px; font-size: 9.8px; }
+    .fmt-a5 .totals-table tr.grand td { font-size: 11.8px; padding: 7px 8px; }
+    .fmt-a5 .sign-row { margin-top: 16px; padding-top: 10px; }
+    .fmt-a5 .foot-note { font-size: 9.5px; }
+    .fmt-a5 .foot-note strong { font-size: 10px; }
+    .fmt-a5 .sig-box { min-width: 130px; }
+    .fmt-a5 .sig-line { height: 28px; }
+    .fmt-a5 .sig-box span { font-size: 8.5px; }
+    .fmt-a5 .sig-box small { font-size: 7.8px; }
+    .fmt-a5 .bottom-strip { padding: 5px 8mm; font-size: 7.8px; }
+
+    /* ============================================================
+       FORMAT 2: A4 Portrait (210mm x 297mm)
+       ============================================================ */
+    .sheet.fmt-a4 { width: 210mm; min-height: 285mm; }
+    .fmt-a4 .accent-bar { height: 8px; }
+    .fmt-a4 .sheet-body { padding: 11mm 13mm 9mm; }
+    .fmt-a4 .inv-head { padding-bottom: 14px; border-bottom-width: 2px; }
+    .fmt-a4 .brand { gap: 14px; }
+    .fmt-a4 .brand-logo, .fmt-a4 .brand-initials { width: 70px; height: 70px; font-size: 24px; border-radius: 13px; }
+    .fmt-a4 .brand-info h1 { font-size: 23px; }
+    .fmt-a4 .brand-info .tagline { font-size: 11px; margin: 3px 0 6px; }
+    .fmt-a4 .brand-info .contact-line { font-size: 11.5px; }
+    .fmt-a4 .inv-badge { font-size: 12px; padding: 6px 14px; border-radius: 5px; }
+    .fmt-a4 .inv-meta { font-size: 12px; }
+    .fmt-a4 .status-pill { font-size: 10.5px; padding: 3px 10px; }
+    .fmt-a4 .cancel-banner { font-size: 12px; padding: 8px 12px; }
+    .fmt-a4 .info-grid { gap: 12px; margin-top: 16px; }
+    .fmt-a4 .info-box { padding: 11px 14px; border-radius: 8px; }
+    .fmt-a4 .info-box .lbl { font-size: 9.5px; margin-bottom: 3px; }
+    .fmt-a4 .info-box .val { font-size: 14px; }
+    .fmt-a4 .info-box .sub { font-size: 11.5px; margin-top: 2px; }
+    .fmt-a4 .items-table { margin-top: 16px; }
+    .fmt-a4 .items-table thead th { font-size: 11px; padding: 9px 11px; }
+    .fmt-a4 .items-table tbody td { padding: 9.5px 11px; font-size: 12.5px; }
+    .fmt-a4 .items-table .idx { width: 34px; }
+    .fmt-a4 .item-type { font-size: 9.5px; }
+    .fmt-a4 .summary-grid { grid-template-columns: 1.08fr 1fr; gap: 18px; margin-top: 18px; }
+    .fmt-a4 .words-box { padding: 11px 13px; border-left-width: 4px; }
+    .fmt-a4 .words-box .lbl { font-size: 9.5px; }
+    .fmt-a4 .words-box p { font-size: 12px; }
+    .fmt-a4 .terms { margin-top: 12px; font-size: 10.8px; }
+    .fmt-a4 .terms strong { font-size: 11px; }
+    .fmt-a4 .totals-table td { padding: 7px 12px; font-size: 12.5px; }
+    .fmt-a4 .totals-table tr.grand td { font-size: 15px; padding: 10px 12px; }
+    .fmt-a4 .sign-row { margin-top: 22px; padding-top: 14px; }
+    .fmt-a4 .foot-note { font-size: 11.5px; }
+    .fmt-a4 .foot-note strong { font-size: 12.5px; }
+    .fmt-a4 .sig-box { min-width: 175px; }
+    .fmt-a4 .sig-line { height: 42px; }
+    .fmt-a4 .sig-box span { font-size: 11px; }
+    .fmt-a4 .sig-box small { font-size: 10px; }
+    .fmt-a4 .bottom-strip { padding: 7px 13mm; font-size: 9.5px; }
+
+    /* ============================================================
+       FORMAT 3: Thermal 80mm Roll (76mm printable width)
+       ============================================================ */
+    .sheet.fmt-thermal { width: 76mm; min-height: 0; border-radius: 6px; }
+    .fmt-thermal .accent-bar { height: 5px; }
+    .fmt-thermal .sheet-body { padding: 4mm 3.5mm 3.5mm; }
+    .fmt-thermal .inv-head { flex-direction: column; align-items: center; text-align: center; gap: 6px; padding-bottom: 8px; }
+    .fmt-thermal .brand { flex-direction: column; align-items: center; gap: 5px; }
+    .fmt-thermal .brand-logo, .fmt-thermal .brand-initials { width: 46px; height: 46px; font-size: 16px; border-radius: 9px; }
+    .fmt-thermal .brand-info h1 { font-size: 14.5px; }
+    .fmt-thermal .brand-info .tagline { font-size: 7.4px; margin: 2px 0 3px; line-height: 1.3; }
+    .fmt-thermal .brand-info .contact-line { font-size: 8.2px; line-height: 1.38; }
+    .fmt-thermal .inv-title-box { text-align: center; width: 100%; border-top: 1px dashed var(--border); padding-top: 6px; }
+    .fmt-thermal .inv-badge { font-size: 8.5px; padding: 3px 9px; margin-bottom: 3px; }
+    .fmt-thermal .inv-meta { font-size: 8.6px; line-height: 1.45; }
+    .fmt-thermal .status-pill { font-size: 7.6px; padding: 1.5px 7px; margin-top: 3px; }
+    .fmt-thermal .cancel-banner { font-size: 8.2px; padding: 4px 6px; text-align: center; }
+    .fmt-thermal .info-grid { grid-template-columns: 1fr; gap: 5px; margin-top: 7px; }
+    .fmt-thermal .info-box { padding: 5px 7px; border-radius: 5px; }
+    .fmt-thermal .info-box .lbl { font-size: 7px; margin-bottom: 1px; }
+    .fmt-thermal .info-box .val { font-size: 9.8px; }
+    .fmt-thermal .info-box .sub { font-size: 8px; }
+    .fmt-thermal .items-table { margin-top: 7px; }
+    .fmt-thermal .items-table thead th { font-size: 7.6px; padding: 4.5px 5px; }
+    .fmt-thermal .items-table tbody td { padding: 4.5px 5px; font-size: 8.8px; }
+    .fmt-thermal .item-type { font-size: 6.8px; }
+    .fmt-thermal .item-rate-sub { font-size: 7.6px; }
+    .fmt-thermal .summary-grid { grid-template-columns: 1fr; gap: 7px; margin-top: 7px; }
+    .fmt-thermal .summary-totals-first { order: -1; }
+    .fmt-thermal .totals-table td { padding: 3.5px 6px; font-size: 8.8px; }
+    .fmt-thermal .totals-table tr.grand td { font-size: 10.8px; padding: 5.5px 6px; }
+    .fmt-thermal .words-box { padding: 5px 7px; }
+    .fmt-thermal .words-box .lbl { font-size: 7px; }
+    .fmt-thermal .words-box p { font-size: 8.2px; }
+    .fmt-thermal .terms { margin-top: 5px; font-size: 7.2px; line-height: 1.38; }
+    .fmt-thermal .terms strong { font-size: 7.4px; }
+    .fmt-thermal .inv-foot-spacer { display: none; }
+    .fmt-thermal .sign-row { flex-direction: column; align-items: center; text-align: center; gap: 4px; margin-top: 8px; padding-top: 7px; }
+    .fmt-thermal .foot-note { font-size: 8px; }
+    .fmt-thermal .foot-note strong { font-size: 8.8px; }
+    .fmt-thermal .sig-box { display: none; }
+    .fmt-thermal .bottom-strip { padding: 4px 3.5mm; font-size: 6.8px; flex-direction: column; gap: 1px; text-align: center; }
+
+    /* ============================================================
+       FORMAT 4: Thermal 58mm Roll (54mm printable width)
+       ============================================================ */
+    .sheet.fmt-thermal58 { width: 54mm; min-height: 0; border-radius: 6px; }
+    .fmt-thermal58 .accent-bar { height: 4px; }
+    .fmt-thermal58 .sheet-body { padding: 3mm 2.5mm 3mm; }
+    .fmt-thermal58 .inv-head { flex-direction: column; align-items: center; text-align: center; gap: 4px; padding-bottom: 6px; }
+    .fmt-thermal58 .brand { flex-direction: column; align-items: center; gap: 4px; }
+    .fmt-thermal58 .brand-logo, .fmt-thermal58 .brand-initials { width: 38px; height: 38px; font-size: 13px; border-radius: 7px; }
+    .fmt-thermal58 .brand-info h1 { font-size: 12.2px; }
+    .fmt-thermal58 .brand-info .tagline { font-size: 6.4px; margin: 1px 0 2px; line-height: 1.25; }
+    .fmt-thermal58 .brand-info .contact-line { font-size: 7.2px; line-height: 1.32; }
+    .fmt-thermal58 .inv-title-box { text-align: center; width: 100%; border-top: 1px dashed var(--border); padding-top: 4px; }
+    .fmt-thermal58 .inv-badge { font-size: 7.4px; padding: 2px 7px; margin-bottom: 2px; }
+    .fmt-thermal58 .inv-meta { font-size: 7.4px; line-height: 1.4; }
+    .fmt-thermal58 .status-pill { font-size: 6.6px; padding: 1px 6px; margin-top: 2px; }
+    .fmt-thermal58 .cancel-banner { font-size: 7.2px; padding: 3px 5px; text-align: center; }
+    .fmt-thermal58 .info-grid { grid-template-columns: 1fr; gap: 4px; margin-top: 5px; }
+    .fmt-thermal58 .info-box { padding: 4px 5px; border-radius: 4px; }
+    .fmt-thermal58 .info-box .lbl { font-size: 6.2px; margin-bottom: 1px; }
+    .fmt-thermal58 .info-box .val { font-size: 8.4px; }
+    .fmt-thermal58 .info-box .sub { font-size: 7px; }
+    .fmt-thermal58 .items-table { margin-top: 5px; }
+    .fmt-thermal58 .items-table thead th { font-size: 6.6px; padding: 3.5px 3.5px; }
+    .fmt-thermal58 .items-table tbody td { padding: 3.5px 3.5px; font-size: 7.6px; }
+    .fmt-thermal58 .item-type { font-size: 6px; }
+    .fmt-thermal58 .item-rate-sub { font-size: 6.6px; }
+    .fmt-thermal58 .summary-grid { grid-template-columns: 1fr; gap: 5px; margin-top: 5px; }
+    .fmt-thermal58 .summary-totals-first { order: -1; }
+    .fmt-thermal58 .totals-table td { padding: 2.8px 4.5px; font-size: 7.6px; }
+    .fmt-thermal58 .totals-table tr.grand td { font-size: 9.2px; padding: 4.5px 4.5px; }
+    .fmt-thermal58 .words-box { padding: 4px 5px; }
+    .fmt-thermal58 .words-box .lbl { font-size: 6.2px; }
+    .fmt-thermal58 .words-box p { font-size: 7.2px; }
+    .fmt-thermal58 .terms { margin-top: 4px; font-size: 6.4px; line-height: 1.32; }
+    .fmt-thermal58 .terms strong { font-size: 6.6px; }
+    .fmt-thermal58 .inv-foot-spacer { display: none; }
+    .fmt-thermal58 .sign-row { flex-direction: column; align-items: center; text-align: center; gap: 3px; margin-top: 6px; padding-top: 5px; }
+    .fmt-thermal58 .foot-note { font-size: 7px; }
+    .fmt-thermal58 .foot-note strong { font-size: 7.6px; }
+    .fmt-thermal58 .sig-box { display: none; }
+    .fmt-thermal58 .bottom-strip { padding: 3px 2.5mm; font-size: 6px; flex-direction: column; gap: 1px; text-align: center; }
+
+    /* ============================================================
+       PRINT RULES
+       ============================================================ */
+    @media print {
+      @page { <%= _pageRule %> }
+      html, body {
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .noprint { display: none !important; }
+      .sheet {
+        margin: 0 auto;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .sheet.fmt-a5 { width: 148mm; height: 209mm; min-height: 0; }
+      .sheet.fmt-a4 { width: 210mm; height: 296mm; min-height: 0; }
+      .sheet.fmt-thermal { width: 76mm; margin: 0 auto; }
+      .sheet.fmt-thermal58 { width: 54mm; margin: 0 auto; }
+    }
+
+    @media (max-width: 600px) {
+      .sheet.fmt-a5, .sheet.fmt-a4 { width: 100%; min-height: 0; border-radius: 0; margin: 0 0 16px; }
+      .toolbar { padding: 0 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar <%= _isThermal ? 'narrow' : '' %> noprint">
+    <div class="tb-group">
+      <button type="button" class="tb-btn primary" onclick="window.print()">Print <%= _fmtLabel %></button>
+      <a class="tb-btn <%= _fmt === 'a5' ? 'active' : '' %>" href="/admin/bills/<%= bill._id %>/print?format=a5">A5</a>
+      <a class="tb-btn <%= _fmt === 'a4' ? 'active' : '' %>" href="/admin/bills/<%= bill._id %>/print?format=a4">A4</a>
+      <a class="tb-btn <%= _fmt === 'thermal' ? 'active' : '' %>" href="/admin/bills/<%= bill._id %>/print?format=thermal">80mm</a>
+      <a class="tb-btn <%= _fmt === 'thermal58' ? 'active' : '' %>" href="/admin/bills/<%= bill._id %>/print?format=thermal58">58mm</a>
+    </div>
+    <a class="tb-btn" href="/admin/bills/<%= bill._id %>">&larr; Back to Bill</a>
+  </div>
+
+  <div class="sheet fmt-<%= _fmt %>">
+    <div class="accent-bar"></div>
+    <div class="sheet-body">
+      <header class="inv-head">
+        <div class="brand">
+          <% if (settings.logo) { %>
+            <img class="brand-logo" src="<%= settings.logo %>" alt="<%= settings.shopName %> Logo">
+          <% } else { %>
+            <div class="brand-initials"><%= _initials %></div>
+          <% } %>
+          <div class="brand-info">
+            <h1><%= settings.shopName %></h1>
+            <% if (settings.tagline) { %><div class="tagline"><%= settings.tagline %></div><% } %>
+            <div class="contact-line">
+              <%= settings.address %>
+              <% if (settings.phone) { %><br><strong>Phone:</strong> <%= settings.phone %><% } %>
+              <% if (settings.email && !_is58) { %><%- _isThermal ? '<br>' : ' &nbsp;|&nbsp; ' %><strong>Email:</strong> <%= settings.email %><% } %>
+              <% if (settings.gstin) { %><br><strong>GSTIN:</strong> <%= settings.gstin %><% } %>
+            </div>
+          </div>
+        </div>
+
+        <div class="inv-title-box">
+          <div class="inv-badge"><%= _hasGst ? 'Tax Invoice' : 'Invoice' %></div>
+          <div class="inv-meta">
+            <div>Bill No: <strong><%= bill.billNumber %></strong></div>
+            <div>Date: <strong><%= dateFmt(bill.createdAt) %></strong></div>
+          </div>
+          <span class="status-pill <%= _statusClass %>"><%= bill.status %></span>
+        </div>
+      </header>
+
+      <% if (bill.status === 'cancelled') { %>
+        <div class="cancel-banner">
+          CANCELLED BILL<%= bill.cancelReason ? ' — Reason: ' + bill.cancelReason : '' %>
+        </div>
+      <% } %>
+
+      <section class="info-grid">
+        <div class="info-box">
+          <div class="lbl">Bill To</div>
+          <div class="val"><%= bill.customerName %></div>
+          <% if (bill.customerMobile) { %><div class="sub">Mobile: <%= bill.customerMobile %></div><% } %>
+        </div>
+        <div class="info-box">
+          <div class="lbl">Payment Info</div>
+          <div class="val">Mode: <%= _payLabel %></div>
+          <div class="sub">Paid: <%= _fmtMoney(bill.amountReceived) %> &nbsp;|&nbsp; Due: <%= _fmtMoney(bill.balanceDue) %></div>
+        </div>
+      </section>
+
+      <table class="items-table">
+        <thead>
+          <tr>
+            <% if (!_isThermal) { %><th class="idx">#</th><% } %>
+            <th>Item / Service</th>
+            <% if (_isThermal) { %>
+              <th class="num" style="width:<%= _is58 ? '24px' : '32px' %>">Qty</th>
+              <th class="num" style="width:<%= _is58 ? '48px' : '62px' %>">Amount</th>
+            <% } else { %>
+              <th class="num" style="width:48px">Qty</th>
+              <th class="num" style="width:<%= _fmt === 'a4' ? '92px' : '68px' %>">Rate</th>
+              <th class="num" style="width:<%= _fmt === 'a4' ? '98px' : '74px' %>">Amount</th>
+            <% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% bill.items.forEach((item, idx) => { %>
+            <tr>
+              <% if (!_isThermal) { %><td class="idx"><%= idx + 1 %></td><% } %>
+              <td>
+                <strong><%= item.name %></strong>
+                <% if (item.type === 'service') { %><span class="item-type">Service</span><% } %>
+                <% if (item.gstPercent > 0 && settings.gstEnabled) { %><span class="item-type">GST <%= item.gstPercent %>%</span><% } %>
+                <% if (_isThermal) { %><span class="item-rate-sub">@ <%= _fmtMoney(item.rate) %> each</span><% } %>
+              </td>
+              <% if (_isThermal) { %>
+                <td class="num"><%= item.qty %></td>
+                <td class="num"><strong><%= _fmtMoney(item.amount) %></strong></td>
+              <% } else { %>
+                <td class="num"><%= item.qty %></td>
+                <td class="num"><%= _fmtMoney(item.rate) %></td>
+                <td class="num"><strong><%= _fmtMoney(item.amount) %></strong></td>
+              <% } %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+
+      <section class="summary-grid">
+        <div>
+          <div class="words-box">
+            <div class="lbl">Amount in Words</div>
+            <p><%= amountInWords(bill.grandTotal) %></p>
+          </div>
+          <div class="terms">
+            <strong>Terms &amp; Notes</strong>
+            1. Goods once sold will be exchanged/checked as per shop policy.<br>
+            2. Please keep this invoice for warranty or future reference.
+          </div>
+        </div>
+
+        <div class="<%= _isThermal ? 'summary-totals-first' : '' %>">
+          <table class="totals-table">
+            <tr>
+              <td>Subtotal</td>
+              <td><%= _fmtMoney(bill.subtotal) %></td>
+            </tr>
+            <% if (bill.discountAmount > 0) { %>
+              <tr>
+                <td>Discount</td>
+                <td>- <%= _fmtMoney(bill.discountAmount) %></td>
+              </tr>
+            <% } %>
+            <% if (bill.gstAmount > 0) { %>
+              <tr>
+                <td>CGST</td>
+                <td><%= _fmtMoney(bill.cgst) %></td>
+              </tr>
+              <tr>
+                <td>SGST</td>
+                <td><%= _fmtMoney(bill.sgst) %></td>
+              </tr>
+            <% } %>
+            <% if (bill.roundOff) { %>
+              <tr>
+                <td>Round Off</td>
+                <td><%= bill.roundOff > 0 ? '+' : '' %><%= bill.roundOff %></td>
+              </tr>
+            <% } %>
+            <tr class="grand">
+              <td><%= _isThermal ? 'GRAND TOTAL' : 'Grand Total' %></td>
+              <td><%= _fmtMoney(bill.grandTotal) %></td>
+            </tr>
+            <tr>
+              <td>Amount Paid</td>
+              <td><%= _fmtMoney(bill.amountReceived) %></td>
+            </tr>
+            <tr class="<%= bill.balanceDue > 0 ? 'due-positive' : 'due-clear' %>">
+              <td>Balance Due</td>
+              <td><%= _fmtMoney(bill.balanceDue) %></td>
+            </tr>
+          </table>
+        </div>
+      </section>
+
+      <div class="inv-foot-spacer"></div>
+
+      <footer class="sign-row">
+        <div class="foot-note">
+          <strong><%= settings.billFooterMessage || 'Thank you! Visit again.' %></strong>
+          Computer-generated invoice (IST).
+        </div>
+        <div class="sig-box">
+          <div class="sig-line"></div>
+          <span>For <%= settings.shopName %></span>
+          <small>Authorised Signatory</small>
+        </div>
+      </footer>
+    </div>
+
+    <div class="bottom-strip">
+      <span>Invoice #<%= bill.billNumber %></span>
+      <span>Powered by Rixi Lab Technologies</span>
+    </div>
+  </div>
+</body>
+</html>

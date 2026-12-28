@@ -100,7 +100,31 @@ function dateRange(req) {
   const to = req.query.to ? new Date(req.query.to + 'T23:59:59.999+05:30') : now;
   return { from, to };
 }
+function amountInWords(amount) {
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+    'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  const twoDigits = n => n < 20 ? ones[n] : tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+  const toWords = n => {
+    if (n === 0) return '';
+    let out = '';
+    if (Math.floor(n / 10000000)) { out += toWords(Math.floor(n / 10000000)) + ' Crore '; n %= 10000000; }
+    if (Math.floor(n / 100000)) { out += toWords(Math.floor(n / 100000)) + ' Lakh '; n %= 100000; }
+    if (Math.floor(n / 1000)) { out += toWords(Math.floor(n / 1000)) + ' Thousand '; n %= 1000; }
+    if (Math.floor(n / 100)) { out += ones[Math.floor(n / 100)] + ' Hundred '; n %= 100; }
+    if (n > 0) out += twoDigits(n);
+    return out.trim();
+  };
+  const val = Math.max(0, Math.round((Number(amount) || 0) * 100) / 100);
+  const rupees = Math.floor(val);
+  const paise = Math.round((val - rupees) * 100);
+  if (rupees === 0 && paise === 0) return 'Zero Rupees Only';
+  const parts = [];
+  if (rupees > 0) parts.push('Rupees ' + toWords(rupees));
+  if (paise > 0) parts.push((rupees > 0 ? 'and ' : '') + twoDigits(paise) + ' Paise');
+  return parts.join(' ') + ' Only';
+}
 module.exports = {
   IST_TZ, money, num, escRegex, getNowIST, formatTime12, formatDateTimeIST,
-  istDateStr, getISTDayStart, getISTMonthStart, getSettings, defaultHours, shopStatus, sendCsv, dateRange
+  istDateStr, getISTDayStart, getISTMonthStart, getSettings, defaultHours, shopStatus, sendCsv, dateRange, amountInWords
 };

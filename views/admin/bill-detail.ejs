@@ -13,10 +13,12 @@
 <strong style="font-size:20px;color:var(--blue)">Grand Total: <%= moneyFmt(bill.grandTotal) %></strong><br>
 Received: <%= moneyFmt(bill.amountReceived) %> | Balance Due: <strong><%= moneyFmt(bill.balanceDue) %></strong></p>
 <p style="display:flex;flex-wrap:wrap;gap:8px">
-<a class="btn" target="_blank" href="/admin/bills/<%= bill._id %>/print?format=thermal">Thermal Print (80mm)</a>
-<a class="btn btn-blue" target="_blank" href="/admin/bills/<%= bill._id %>/print?format=a4">A4 Print</a>
+<a class="btn" target="_blank" rel="noopener" href="/admin/bills/<%= bill._id %>/print?format=a5">A5 Print</a>
+<a class="btn btn-blue" target="_blank" rel="noopener" href="/admin/bills/<%= bill._id %>/print?format=a4">A4 Print</a>
+<a class="btn btn-grey" target="_blank" rel="noopener" href="/admin/bills/<%= bill._id %>/print?format=thermal">Thermal 80mm</a>
+<a class="btn btn-grey" target="_blank" rel="noopener" href="/admin/bills/<%= bill._id %>/print?format=thermal58">Thermal 58mm</a>
 <a class="btn btn-green" target="_blank" rel="noopener" href="<%= waLink %>">Send on WhatsApp</a>
-<a class="btn btn-grey" href="/admin/billing/new">New Bill</a></p>
+<a class="btn btn-outline-dark" href="/admin/billing/new">New Bill</a></p>
 </div>
 <% if (bill.balanceDue > 0 && bill.status !== 'cancelled') { %>
 <div class="card" style="margin-top:14px"><h3>Record Pending Payment</h3>
