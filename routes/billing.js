@@ -1,5 +1,6 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const QRCode = require('qrcode');
 const { Product, Service, Customer, Bill, Payment, StockLog, Counter } = require('../models');
 const { requireAuth, requireAdmin } = require('../middleware');
 const { getSettings, money, num, escRegex, sendCsv, getNowIST, istDateStr } = require('../utils');
@@ -221,7 +222,25 @@ router.get('/bills/:id/print', async (req, res, next) => {
     const reqFmt = String(req.query.format || '').toLowerCase();
     const defFmt = allowed.includes(res.locals.settings.defaultPrintFormat) ? res.locals.settings.defaultPrintFormat : 'thermal';
     const format = allowed.includes(reqFmt) ? reqFmt : defFmt;
-    res.render('print/bill-' + format, { bill, settings: res.locals.settings });
+
+    let upiQr = null;
+    const upiId = String(res.locals.settings.upiId !== undefined ? res.locals.settings.upiId : '9621280205@ybl').trim().replace(/\s+/g, '');
+    const qrAmount = bill.balanceDue > 0 ? money(bill.balanceDue) : money(bill.grandTotal);
+    if (bill.paymentMode === 'upi' && bill.status !== 'cancelled' && upiId && qrAmount > 0) {
+      const pn = encodeURIComponent(String(res.locals.settings.shopName || 'Universal Service').slice(0, 60));
+      const am = qrAmount.toFixed(2);
+      const tn = encodeURIComponent(`Bill ${bill.billNumber}`);
+      const uri = `upi://pay?pa=${upiId}&pn=${pn}&am=${am}&cu=INR&tn=${tn}`;
+      const svg = await QRCode.toString(uri, {
+        type: 'svg',
+        margin: 1,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#000000', light: '#ffffff' }
+      });
+      upiQr = { svg, upiId, amount: qrAmount, isDue: bill.balanceDue > 0, uri };
+    }
+
+    res.render('print/bill-' + format, { bill, settings: res.locals.settings, upiQr });
   } catch (e) { next(e); }
 });
 router.post('/bills/:id/payment', async (req, res, next) => {

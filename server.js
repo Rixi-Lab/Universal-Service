@@ -14,7 +14,7 @@ function reloadWebsite() {
   axios
     .get(urlIn)
     .then((response) => {
-      console.log("website reloded rixilab.in");
+      // console.log("website reloded rixilab.in");
     })
     .catch((error) => {
       console.error(`Error (.in) : ${error.message}`);

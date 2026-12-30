@@ -32,6 +32,7 @@ const siteSettingsSchema = new Schema({
   footerText: { type: String, default: '' },
   metaDescription: { type: String, default: 'Universal Service - CSC centre, online work, printing, photocopy, mobile repairing and accessories.' },
   gstin: String,
+  upiId: { type: String, default: '9621280205@ybl', trim: true },
   billPrefix: { type: String, default: 'UC' },
   billFooterMessage: { type: String, default: 'Thank you! Visit again.' },
   gstEnabled: { type: Boolean, default: false },

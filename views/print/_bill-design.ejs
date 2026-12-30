@@ -303,6 +303,43 @@
     .terms { color: var(--muted); line-height: 1.45; }
     .terms strong { color: var(--text); display: block; margin-bottom: 1px; }
 
+    /* UPI Payment QR Card */
+    .upi-qr-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--soft);
+    }
+    .upi-qr-svg {
+      flex-shrink: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px;
+      line-height: 0;
+    }
+    .upi-qr-svg svg { display: block; width: 100%; height: 100%; }
+    .upi-qr-meta { min-width: 0; line-height: 1.35; }
+    .upi-qr-meta .q-lbl {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+    }
+    .upi-qr-meta .q-id {
+      color: var(--text);
+      font-weight: 700;
+      word-break: break-all;
+    }
+    .upi-qr-meta .q-amt {
+      color: var(--orange-dark);
+      font-weight: 800;
+    }
+
     .totals-table {
       width: 100%;
       border-collapse: collapse;
@@ -385,6 +422,10 @@
     .fmt-a5 .words-box .lbl { font-size: 7.8px; }
     .fmt-a5 .words-box p { font-size: 9.5px; }
     .fmt-a5 .terms { margin-top: 8px; font-size: 8.5px; }
+    .fmt-a5 .upi-qr-svg { width: 66px; height: 66px; }
+    .fmt-a5 .upi-qr-meta .q-lbl { font-size: 8px; }
+    .fmt-a5 .upi-qr-meta .q-id { font-size: 8.8px; }
+    .fmt-a5 .upi-qr-meta .q-amt { font-size: 10px; }
     .fmt-a5 .totals-table td { padding: 4.5px 8px; font-size: 9.8px; }
     .fmt-a5 .totals-table tr.grand td { font-size: 11.8px; padding: 7px 8px; }
     .fmt-a5 .sign-row { margin-top: 16px; padding-top: 10px; }
@@ -427,6 +468,11 @@
     .fmt-a4 .words-box .lbl { font-size: 9.5px; }
     .fmt-a4 .words-box p { font-size: 12px; }
     .fmt-a4 .terms { margin-top: 12px; font-size: 10.8px; }
+    .fmt-a4 .upi-qr-card { gap: 13px; padding: 9px 12px; margin-top: 12px; }
+    .fmt-a4 .upi-qr-svg { width: 92px; height: 92px; padding: 3px; }
+    .fmt-a4 .upi-qr-meta .q-lbl { font-size: 9.5px; }
+    .fmt-a4 .upi-qr-meta .q-id { font-size: 11.5px; }
+    .fmt-a4 .upi-qr-meta .q-amt { font-size: 13px; }
     .fmt-a4 .terms strong { font-size: 11px; }
     .fmt-a4 .totals-table td { padding: 7px 12px; font-size: 12.5px; }
     .fmt-a4 .totals-table tr.grand td { font-size: 15px; padding: 10px 12px; }
@@ -660,6 +706,16 @@
             <div class="lbl">Amount in Words</div>
             <p><%= amountInWords(bill.grandTotal) %></p>
           </div>
+          <% if (typeof upiQr !== 'undefined' && upiQr) { %>
+            <div class="upi-qr-card">
+              <div class="upi-qr-svg"><%- upiQr.svg %></div>
+              <div class="upi-qr-meta">
+                <div class="q-lbl"><%= upiQr.isDue ? 'Scan to Pay Due (UPI)' : 'Scan to Pay via UPI' %></div>
+                <div class="q-amt"><%= _fmtMoney(upiQr.amount) %></div>
+                <div class="q-id"><%= upiQr.upiId %></div>
+              </div>
+            </div>
+          <% } %>
           <div class="terms">
             <strong>Terms &amp; Notes</strong>
             1. Goods once sold will be exchanged/checked as per shop policy.<br>

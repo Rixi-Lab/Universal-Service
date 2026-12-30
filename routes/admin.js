@@ -102,6 +102,12 @@ router.post('/settings/account', requireAdmin, async (req, res, next) => {
   try {
     const s = res.locals.settings, b = req.body;
     s.gstin = String(b.gstin || '').trim();
+    const rawUpi = String(b.upiId !== undefined ? b.upiId : (s.upiId || '')).trim().replace(/\s+/g, '');
+    if (rawUpi && !/^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+$/.test(rawUpi)) {
+      flash(req, 'Please enter a valid UPI ID (e.g., 9621280205@ybl).', 'error');
+      return res.redirect('/admin/settings/account');
+    }
+    s.upiId = rawUpi;
     s.billPrefix = String(b.billPrefix || 'UC').trim().toUpperCase().slice(0, 6) || 'UC';
     s.billFooterMessage = String(b.billFooterMessage || '').trim();
     s.gstEnabled = b.gstEnabled === 'on';
